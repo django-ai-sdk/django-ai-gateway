@@ -1,0 +1,136 @@
+[project]
+name = "django-ai-gateway"
+dynamic = ["version"]
+description = "One URL and one key for every model. The LLM gateway for django-ai-sdk."
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+authors = [{name = "terminalkitten"}]
+requires-python = ">=3.13"
+keywords = ["django", "llm", "llm-gateway", "ai-gateway", "proxy", "openai", "anthropic", "ollama"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Web Environment",
+  "Framework :: AsyncIO",
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Intended Audience :: Developers",
+  "Natural Language :: English",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Internet :: Proxy Servers",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "aiohttp>=3.14.5",
+  "cryptography>=46",
+  "django>=5.2.6,<6.2",
+  "orjson>=3.13.0",
+  "uvloop>=0.23.0",
+]
+
+[dependency-groups]
+demo = [
+  "django-allauth[mfa]>=65.23.0",
+  "django-axes>=9.1.0",
+  "django-environ>=0.14.0",
+  "uvicorn[standard]>=0.38",
+  "whitenoise>=6.11",
+]
+docs = ["dokk[format,search,serve]>=0.0.5"]
+dev = [
+  "django-stubs>=6.1.2",
+  "djlint>=1.54.2",
+  "prek>=0.6.0",
+  "pytest>=9.2.0",
+  "pytest-aiohttp>=1.1.1",
+  "pytest-cov>=7.1.0",
+  "pytest-django>=4.14.0",
+  "ruff>=0.17.6",
+  "ty>=1.0.0",
+]
+
+[project.scripts]
+gateway = "django_ai_gateway.server:main"
+
+[project.urls]
+Homepage = "https://github.com/django-ai-sdk/django-ai-gateway"
+Repository = "https://github.com/django-ai-sdk/django-ai-gateway"
+Issues = "https://github.com/django-ai-sdk/django-ai-gateway/issues"
+Changelog = "https://github.com/django-ai-sdk/django-ai-gateway/releases"
+"django-ai-sdk" = "https://github.com/django-ai-sdk/django-ai-sdk"
+
+[build-system]
+requires = ["setuptools>=84.2.1", "setuptools-scm>=10.3.4"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["django_ai_gateway*"]
+
+[tool.setuptools.package-data]
+django_ai_gateway = ["templates/**/*.html", "static/gateway/**/*"]
+
+[tool.setuptools_scm]
+fallback_version = "0.0.0"
+
+[tool.uv]
+default-groups = ["dev", "demo"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = """\
+    --strict-config
+    --strict-markers
+    --cov
+    --cov-report=term-missing:skip-covered
+    """
+filterwarnings = [
+  "ignore::DeprecationWarning",
+  "ignore::PendingDeprecationWarning",
+  "ignore:No directory at:UserWarning",
+]
+
+[tool.coverage.run]
+source = ["django_ai_gateway", "demo"]
+omit = ["gateway/migrations/*"]
+
+[tool.coverage.report]
+fail_under = 85
+
+[tool.ruff]
+line-length = 100
+exclude = ["**/tests/**", "**/conftest.py", "**/migrations/**"]
+src = ["."]
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "ANN", "TCH"]
+ignore = ["ANN401", "E501"]
+
+[tool.ruff.lint.isort]
+required-imports = ["from __future__ import annotations"]
+
+[tool.djlint]
+profile = "django"
+indent = 2
+max_line_length = 120
+format_css = false
+format_js = false
+ignore = "H021"
+extend_exclude = "demo/templates/allauth/elements"
+
+[tool.ty.src]
+include = ["src", "demo"]
+exclude = ["**/migrations/**", "**/__pycache__/**"]
+
+[tool.ty.environment]
+python-version = "3.13"

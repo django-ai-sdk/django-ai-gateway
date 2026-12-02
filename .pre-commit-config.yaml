@@ -1,0 +1,34 @@
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --pre-commit --staged --redact --no-banner .
+        language: system
+        pass_filenames: false
+      - id: djlint-reformat
+        name: djlint reformat
+        entry: uv run djlint --reformat --quiet
+        language: system
+        files: ^(src/django_ai_gateway|demo)/templates/.*\.html$
+      - id: djlint-lint
+        name: djlint lint
+        entry: uv run djlint --lint
+        language: system
+        files: ^(src/django_ai_gateway|demo)/templates/.*\.html$
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix --force-exclude
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format --force-exclude
+        language: system
+        types: [python]
+      - id: ty
+        name: ty
+        entry: uv run ty check
+        language: system
+        types: [python]
+        pass_filenames: false
