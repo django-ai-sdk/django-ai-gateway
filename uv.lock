@@ -466,13 +466,18 @@ dependencies = [
     { name = "uvloop" },
 ]
 
-[package.dev-dependencies]
+[package.optional-dependencies]
 demo = [
     { name = "django-allauth", extra = ["mfa"] },
     { name = "django-axes" },
     { name = "django-environ" },
     { name = "uvicorn", extra = ["standard"] },
     { name = "whitenoise" },
+]
+
+[package.dev-dependencies]
+demo = [
+    { name = "django-ai-gateway", extra = ["demo"] },
 ]
 dev = [
     { name = "django-stubs" },
@@ -494,18 +499,18 @@ requires-dist = [
     { name = "aiohttp", specifier = ">=3.14.5" },
     { name = "cryptography", specifier = ">=46" },
     { name = "django", specifier = ">=5.2.6,<6.2" },
+    { name = "django-allauth", extras = ["mfa"], marker = "extra == 'demo'", specifier = ">=65.23.0" },
+    { name = "django-axes", marker = "extra == 'demo'", specifier = ">=9.1.0" },
+    { name = "django-environ", marker = "extra == 'demo'", specifier = ">=0.14.0" },
     { name = "orjson", specifier = ">=3.13.0" },
+    { name = "uvicorn", extras = ["standard"], marker = "extra == 'demo'", specifier = ">=0.38" },
     { name = "uvloop", specifier = ">=0.23.0" },
+    { name = "whitenoise", marker = "extra == 'demo'", specifier = ">=6.11" },
 ]
+provides-extras = ["demo"]
 
 [package.metadata.requires-dev]
-demo = [
-    { name = "django-allauth", extras = ["mfa"], specifier = ">=65.23.0" },
-    { name = "django-axes", specifier = ">=9.1.0" },
-    { name = "django-environ", specifier = ">=0.14.0" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.38" },
-    { name = "whitenoise", specifier = ">=6.11" },
-]
+demo = [{ name = "django-ai-gateway", extras = ["demo"] }]
 dev = [
     { name = "django-stubs", specifier = ">=6.1.2" },
     { name = "djlint", specifier = ">=1.54.2" },

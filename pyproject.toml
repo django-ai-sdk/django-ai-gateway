@@ -34,13 +34,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-demo = [
-  "django-allauth[mfa]>=65.23.0",
-  "django-axes>=9.1.0",
-  "django-environ>=0.14.0",
-  "uvicorn[standard]>=0.38",
-  "whitenoise>=6.11",
-]
+demo = ["django-ai-gateway[demo]"]
 docs = ["dokk[format,search,serve]>=0.0.5"]
 dev = [
   "django-stubs>=6.1.2",
@@ -52,6 +46,15 @@ dev = [
   "pytest-django>=4.14.0",
   "ruff>=0.17.6",
   "ty>=1.0.0",
+]
+
+[project.optional-dependencies]
+demo = [
+  "django-allauth[mfa]>=65.23.0",
+  "django-axes>=9.1.0",
+  "django-environ>=0.14.0",
+  "uvicorn[standard]>=0.38",
+  "whitenoise>=6.11",
 ]
 
 [project.scripts]

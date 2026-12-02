@@ -9,10 +9,11 @@ The gateway is a Django app, `django_ai_gateway`. To host it, you make a Django 
 ## Install
 
 ```sh
-pip install django-ai-gateway
+pip install django-ai-gateway          # the app, the proxy and the dashboard
+pip install "django-ai-gateway[demo]"  # also the sign-in packages demo/ uses
 ```
 
-The package needs Python 3.13 or newer and Django 5.2, 6.0 or 6.1. It brings aiohttp, cryptography, orjson and uvloop. Sign-in is up to your project: `demo/` uses django-allauth with MFA, django-axes, django-environ, uvicorn and whitenoise, from the `demo` dependency group.
+The package needs Python 3.13 or newer and Django 5.2, 6.0 or 6.1. It brings aiohttp, cryptography, orjson and uvloop. Sign-in is up to your project: `demo/` uses django-allauth with MFA, django-axes, django-environ, uvicorn and whitenoise, which the `demo` extra installs.
 
 ## Start from demo/
 
