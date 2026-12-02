@@ -56,10 +56,6 @@ logs:
 certs:
     mkcert -cert-file certs/cert.pem -key-file certs/key.pem gateway.test '*.gateway.test' gateway-nginx gateway-admin-nginx localhost 127.0.0.1
 
-[doc("Real haystack generators through a running gateway, run in the SDK environment")]
-e2e url="https://inference.gateway.test" token="":
-    cd ../sdk && GATEWAY_URL={{url}} GATEWAY_TOKEN={{token}} uv run python ../gateway/scripts/e2e.py
-
 [doc("Rebuild the plans menu after adding a page to plans/")]
 plans:
     uv run python plans/menu.py

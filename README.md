@@ -203,7 +203,6 @@ docs/                    the documentation, built with dokk
 | `just css` | Rebuild the dashboard stylesheet, with pnpm |
 | `just up`, `just down`, `just logs` | Docker behind portside |
 | `just certs` | The local TLS certificate for `*.gateway.test`, with mkcert |
-| `just e2e [url] [token]` | Real haystack generators through a running gateway, from the SDK checkout in `../sdk` |
 | `just hooks` | Install the git hooks |
 
 `just hooks` installs [prek](https://github.com/j178/prek), which runs the hooks in `.pre-commit-config.yaml` on each commit: gitleaks on the staged changes, djLint on the templates, ruff check and format, and ty.
