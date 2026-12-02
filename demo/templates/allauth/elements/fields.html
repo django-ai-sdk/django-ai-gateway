@@ -1,0 +1,3 @@
+{% for field in attrs.form %}
+  {% include "allauth/elements/form_field.html" with unlabeled=attrs.unlabeled %}
+{% endfor %}

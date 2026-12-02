@@ -1,0 +1,44 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: demo/Dockerfile
+  restart: unless-stopped
+  env_file:
+    - path: demo/.env
+      required: false
+  volumes:
+    - data:/data
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-environment: &environment
+  DATABASE_URL: sqlite:////data/db.sqlite3
+
+services:
+  dashboard:
+    <<: *app
+    environment:
+      <<: *environment
+      UVICORN_HOST: 0.0.0.0
+      UVICORN_PORT: "8000"
+    command: ["sh", "-c", "python demo/manage.py migrate --noinput && exec uvicorn demo.asgi:application"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "demo/manage.py", "migrate", "--check"]
+      interval: 60s
+      start_period: 60s
+      start_interval: 2s
+
+  proxy:
+    <<: *app
+    environment: *environment
+    command: ["gateway"]
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      dashboard: {condition: service_healthy}
+
+
+volumes:
+  data:

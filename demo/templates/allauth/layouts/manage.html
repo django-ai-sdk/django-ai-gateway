@@ -1,0 +1,8 @@
+{% extends "gateway/base.html" %}
+{% block title %}{% block head_title %}{% endblock %} · {% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li aria-current="page">Sign-in security</li>{% endblock %}
+{% block page %}
+  <div class="grid max-w-2xl gap-4">
+    {% block content %}{% endblock %}
+  </div>
+{% endblock %}

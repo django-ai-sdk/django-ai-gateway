@@ -1,0 +1,16 @@
+{% extends "gateway/base.html" %}
+{% block title %}{% block head_title %}{% endblock %} · {% endblock %}
+{% block body %}
+  <main class="bg-muted/40 relative flex min-h-screen flex-col items-center justify-center p-4">
+    <div class="absolute top-4 right-4">{% include "gateway/includes/theme_toggle.html" %}</div>
+    <div class="w-full max-w-md">
+      {% include "gateway/includes/brand.html" with centered=True %}
+      {% include "gateway/includes/messages.html" %}
+      <div class="card">
+        <section class="grid gap-4">
+          {% block content %}{% endblock %}
+        </section>
+      </div>
+    </div>
+  </main>
+{% endblock %}

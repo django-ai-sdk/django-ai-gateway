@@ -1,0 +1,10 @@
+{% load allauth %}
+<section class="card max-w-2xl">
+  <header>
+    <h2>{% slot title %}{% endslot %}</h2>
+</header>
+<section class="grid gap-2">
+  {% slot body %}{% endslot %}
+</section>
+{% if slots.actions %}<footer class="flex flex-wrap gap-2">{% for action in slots.actions %}{{ action }}{% endfor %}</footer>{% endif %}
+</section>

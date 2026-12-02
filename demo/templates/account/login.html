@@ -1,0 +1,38 @@
+{% extends "account/base_entrance.html" %}
+{% block head_title %}{% if form.errors %}Error: {% endif %}Sign in{% endblock %}
+{% block content %}
+  <header class="grid gap-1.5">
+    <h2 class="leading-none font-semibold">Sign in</h2>
+    <p class="text-muted-foreground text-sm">Sign in to manage projects, providers and usage.</p>
+  </header>
+  {% for error in form.non_field_errors %}
+    <div class="alert" data-variant="destructive" role="alert">
+      <span class="icon-[lucide--circle-alert]" aria-hidden="true"></span>
+      <h3 class="font-normal">{{ error }}</h3>
+    </div>
+  {% endfor %}
+  {% if PASSKEY_LOGIN_ENABLED %}
+    <button type="submit"
+            form="mfa_login"
+            id="passkey_login"
+            class="btn w-full"><span class="icon-[lucide--fingerprint] size-4" aria-hidden="true"></span>Sign in with a passkey</button>
+    <div class="text-muted-foreground flex items-center gap-3 text-xs uppercase"><span class="bg-border h-px flex-1" aria-hidden="true"></span>or with a password<span class="bg-border h-px flex-1" aria-hidden="true"></span></div>
+  {% endif %}
+  <form action="{% url 'account_login' %}"
+        method="post"
+        id="login-form"
+        class="grid gap-4">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "allauth/elements/form_field.html" %}
+    {% endfor %}
+    {{ redirect_field }}
+    <button type="submit"
+            class="btn mt-2 w-full"{% if PASSKEY_LOGIN_ENABLED %} data-variant="outline"{% endif %}>Log in</button>
+  </form>
+{% endblock %}
+{% block extra_body %}
+  {% if PASSKEY_LOGIN_ENABLED %}
+    {% include "mfa/webauthn/snippets/login_script.html" with button_id="passkey_login" %}
+  {% endif %}
+{% endblock %}

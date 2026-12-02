@@ -1,0 +1,18 @@
+{% if field.is_hidden %}{{ field }}{% elif field.widget_type == "checkbox" %}
+  <div class="grid gap-1.5">
+    <label class="flex items-center gap-2 text-sm font-medium"><input type="checkbox"
+                                                                      class="input"
+                                                                      name="{{ field.html_name }}"
+                                                                      id="{{ field.auto_id }}"{% if field.value %} checked{% endif %}>{{ field.label }}</label>
+    {% if field.help_text %}<p class="text-muted-foreground text-xs leading-relaxed">{{ field.help_text|safe }}</p>{% endif %}
+    {% if field.errors %}<div role="alert" class="text-destructive text-sm">{{ field.errors|join:" " }}</div>{% endif %}
+  </div>
+{% else %}
+  <div class="field grid gap-2"{% if field.errors %} data-invalid="true"{% endif %}>
+    <label for="{{ field.id_for_label }}"
+           class="{% if unlabeled %}sr-only{% else %}text-sm font-medium{% endif %}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<p class="text-muted-foreground text-xs leading-relaxed">{{ field.help_text|safe }}</p>{% endif %}
+    {% if field.errors %}<div role="alert" class="text-destructive text-sm">{{ field.errors|join:" " }}</div>{% endif %}
+  </div>
+{% endif %}

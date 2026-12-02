@@ -1,0 +1,16 @@
+{% load allauth %}
+<form method="{{ attrs.method }}"{% if attrs.action %} action="{{ attrs.action }}"{% endif %}{% if attrs.id %} id="{{ attrs.id }}"{% endif %}
+      class="{% if attrs.no_visible_fields %}flex flex-wrap gap-2{% else %}card max-w-2xl{% endif %}">
+  {% if attrs.no_visible_fields %}
+    {% slot body %}{% endslot %}{% slot actions %}{% endslot %}
+{% else %}
+<section class="grid gap-4">
+  {% slot body %}{% endslot %}
+</section>
+{% if slots.actions %}
+  <footer class="flex flex-wrap justify-end gap-2 border-t pt-4">
+    {% slot actions %}{% endslot %}
+</footer>
+{% endif %}
+{% endif %}
+</form>
