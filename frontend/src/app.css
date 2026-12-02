@@ -1,0 +1,371 @@
+@import 'tailwindcss';
+@import 'basecoat-css/vega';
+@plugin '@iconify/tailwind4';
+
+@source '../../src/django_ai_gateway/templates';
+@source '../../src/django_ai_gateway/forms.py';
+
+@layer components {
+  .table {
+    @apply w-full text-sm;
+
+    thead tr {
+      @apply border-b;
+    }
+
+    thead th {
+      @apply text-muted-foreground h-10 px-3 text-start align-middle text-xs font-medium whitespace-nowrap;
+    }
+
+    td,
+    tbody th {
+      @apply h-11 px-3 align-middle whitespace-nowrap;
+    }
+
+    tbody th {
+      @apply text-start font-medium;
+    }
+
+    tbody tr {
+      @apply hover:bg-muted/50 border-b transition-colors last:border-0;
+    }
+
+    tbody th a,
+    td a:not(.btn) {
+      @apply underline-offset-4 hover:underline;
+    }
+
+  }
+
+  .table .numeric {
+    @apply text-end tabular-nums;
+  }
+
+  .form-table {
+    td {
+      @apply py-2.5;
+    }
+
+    :is(input, select):not([type='checkbox'], [type='radio']) {
+      @apply min-w-48;
+    }
+
+    input[type='checkbox'] {
+      @apply mx-auto;
+    }
+  }
+
+  .breadcrumbs {
+    @apply text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm;
+
+    li {
+      @apply inline-flex items-center gap-1.5;
+    }
+
+    li + li::before {
+      @apply text-muted-foreground/50 content-['/'];
+    }
+
+    a {
+      @apply hover:text-foreground transition-colors;
+    }
+
+    [aria-current='page'] {
+      @apply text-foreground font-medium;
+    }
+  }
+
+  .alert:has(> span[class*='icon-']) {
+    @apply grid-cols-[auto_1fr] gap-x-2.5;
+
+    > span[class*='icon-'] {
+      @apply row-span-2 size-4 translate-y-0.5;
+    }
+
+    > :is(h2, h3, section) {
+      @apply col-start-2;
+    }
+  }
+
+  .token pre {
+    @apply whitespace-pre-wrap break-all select-all;
+  }
+}
+
+:root {
+  --brand-green-accessible: #17844c;
+  --primary: var(--brand-green-accessible);
+  --primary-foreground: #ffffff;
+  --ring: #1f9d5c;
+  --sidebar-primary: var(--brand-green-accessible);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-ring: #1f9d5c;
+}
+
+.dark {
+  --primary: #1f9d5c;
+  --primary-foreground: #04120a;
+  --ring: #1f9d5c;
+  --sidebar-primary: #1f9d5c;
+  --sidebar-primary-foreground: #04120a;
+  --sidebar-ring: #1f9d5c;
+}
+
+.remove-toggle > input {
+  @apply sr-only;
+}
+.remove-toggle .when-on,
+.remove-toggle:has(> input:checked) .when-off {
+  display: none;
+}
+.remove-toggle:has(> input:checked) .when-on {
+  display: inline;
+}
+.remove-toggle:has(> input:focus-visible) {
+  @apply ring-ring/50 ring-3;
+}
+.removed-note {
+  display: none;
+}
+tr:has(.remove-toggle > input:checked) > td:not(:last-child) {
+  opacity: 0.5;
+}
+tr:has(.remove-toggle > input:checked) .removed-note {
+  display: block;
+}
+
+.field [data-width="narrow"] {
+  @apply max-w-60;
+}
+.stat-grid {
+  @apply grid grid-cols-2 lg:grid-cols-4;
+}
+.stat {
+  @apply border-b px-6 py-4 lg:border-b-0 [&:not(:last-child)]:lg:border-e;
+}
+.stat:nth-child(odd) {
+  @apply border-e;
+}
+.stat dt {
+  @apply text-muted-foreground text-xs;
+}
+.stat dd {
+  @apply mt-1 text-2xl font-semibold tracking-tight;
+}
+.usage-chart {
+  @apply bg-muted/40 flex h-24 items-end gap-1 rounded-md p-1;
+}
+.usage-chart > li {
+  @apply flex h-full flex-1 items-end;
+}
+.usage-bar {
+  @apply bg-primary block min-h-px w-full rounded-t-sm;
+}
+@media (width < 40rem) {
+  .form-table thead {
+    @apply sr-only;
+  }
+  .form-table,
+  .form-table tbody,
+  .form-table tr,
+  .form-table td {
+    @apply block w-full;
+  }
+  .form-table tr {
+    @apply border-b px-3 py-3;
+  }
+  .form-table td {
+    @apply border-0 px-0 py-1 text-left;
+  }
+}
+
+.form-table .input[type="radio"] {
+  @apply size-4 min-w-0;
+}
+.btn[aria-disabled="true"] {
+  @apply cursor-not-allowed opacity-50;
+}
+
+html {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: 5rem;
+}
+.dark {
+  color-scheme: dark;
+}
+
+
+.input-group[data-width="narrow"] {
+  @apply max-w-60;
+}
+.input-group > .input {
+  @apply max-w-none! border-0! bg-transparent! tabular-nums shadow-none! ring-0!;
+}
+.input-group > [data-align="end"] {
+  @apply text-muted-foreground pe-3 text-sm;
+}
+.card .item-group {
+  @apply gap-0;
+}
+.card .item-group > hr {
+  @apply my-0;
+}
+.item-group > .item {
+  @apply rounded-none px-6 py-4;
+}
+.choice-group {
+  @apply inline-flex! w-fit!;
+}
+.choice-group input {
+  @apply sr-only;
+}
+.choice-group label:has(input:checked) {
+  @apply bg-accent text-accent-foreground;
+}
+.choice-group label:has(input:focus-visible) {
+  @apply ring-ring/50 z-10 ring-3;
+}
+
+.form-table label:has(> input[type="radio"]) {
+  @apply -m-1 cursor-pointer p-1;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+form[data-unsaved]:not([data-dirty]) [data-save-bar] {
+  display: none;
+}
+
+.snippet {
+  @apply bg-muted/60 relative rounded-lg border;
+}
+.snippet > pre {
+  @apply overflow-x-auto p-4 pe-28 font-mono text-sm break-all whitespace-pre-wrap;
+}
+.snippet > button {
+  @apply absolute top-2 end-2;
+}
+
+.settings-section > summary {
+  @apply flex cursor-pointer list-none items-start justify-between gap-4 px-6 py-4;
+}
+.settings-section > summary::-webkit-details-marker {
+  display: none;
+}
+.settings-section > summary:focus-visible {
+  @apply ring-ring/50 rounded-xl ring-3 outline-none;
+}
+.settings-section[open] > summary .settings-summary,
+.settings-section[open] > summary .settings-change {
+  display: none;
+}
+.settings-summary {
+  @apply mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm;
+}
+.settings-summary > span:not(:last-child)::after {
+  @apply text-muted-foreground ms-3 content-['·'];
+}
+.settings-form {
+  @apply grid gap-4 border-t px-6 py-4;
+}
+.limit-row {
+  @apply grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3;
+}
+.limit-switch {
+  @apply pt-1.5;
+}
+.limit-row:has([role="switch"]:not(:checked)) > div {
+  @apply opacity-50;
+}
+.detail-list {
+  @apply grid gap-4 sm:grid-cols-2;
+}
+.detail-list dt {
+  @apply text-muted-foreground text-xs;
+}
+.detail-list dd {
+  @apply mt-1 text-sm;
+}
+.copy-field {
+  @apply max-w-lg;
+}
+#confirm-dialog .confirm-icon {
+  @apply bg-destructive/10 text-destructive;
+}
+#confirm-dialog[data-tone="safe"] .confirm-icon {
+  @apply bg-primary/10 text-primary;
+}
+.alert-dialog [data-confirm-accept][data-variant="destructive"],
+.btn-solid-destructive {
+  @apply bg-destructive! text-white!;
+}
+.dialog > div {
+  @apply w-full max-w-md;
+}
+
+.usage-totals {
+  @apply grid grid-cols-2 border-b sm:grid-cols-5;
+}
+.usage-totals > div {
+  @apply px-4 py-3;
+}
+.usage-totals dt {
+  @apply text-muted-foreground text-xs;
+}
+.usage-totals dd {
+  @apply text-lg font-semibold tabular-nums;
+}
+.usage-table tr.row-failed > td:first-child {
+  @apply shadow-[inset_3px_0_0_var(--color-destructive)];
+}
+.usage-table tr.row-refused > td:first-child {
+  @apply shadow-[inset_3px_0_0_var(--color-amber-500)];
+}
+.usage-table .call-detail {
+  @apply bg-muted/40 hover:bg-muted/40;
+}
+.usage-table [aria-expanded="true"] > span {
+  @apply rotate-90;
+}
+.badge-warning {
+  @apply border-transparent bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300;
+}
+
+.ranked-list {
+  @apply grid content-start gap-2 text-sm;
+}
+.ranked-list > li {
+  @apply flex items-center gap-2;
+}
+.stat .change {
+  @apply mt-1 text-xs;
+}
+.stat .change.is-good {
+  @apply text-primary;
+}
+.stat .change.is-bad {
+  @apply text-destructive;
+}
+
+@media (width >= 48rem) {
+  .sidebar[aria-hidden="false"] + main .sidebar-peek {
+    display: none;
+  }
+}
+
+.active-dot {
+  @apply text-primary inline-flex items-center gap-1.5 text-xs font-medium;
+}
+.active-dot::before {
+  @apply bg-primary size-2 rounded-full content-[''];
+}
+
+.settings-section[open] > .limit-tiles {
+  display: none;
+}

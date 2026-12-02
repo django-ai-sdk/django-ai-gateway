@@ -1,0 +1,18 @@
+{
+  "name": "@django-ai-gateway/dashboard",
+  "private": true,
+  "description": "Builds the dashboard stylesheet",
+  "packageManager": "pnpm@10.33.0",
+  "scripts": {
+    "vendor": "cp node_modules/basecoat-css/dist/js/basecoat.min.js node_modules/basecoat-css/dist/js/sidebar.min.js node_modules/basecoat-css/dist/js/toast.min.js node_modules/basecoat-css/dist/js/dropdown-menu.min.js node_modules/basecoat-css/dist/js/tabs.min.js node_modules/basecoat-css/dist/js/drawer.min.js ../src/django_ai_gateway/static/gateway/js/",
+    "build": "pnpm run vendor && tailwindcss -i src/app.css -o ../src/django_ai_gateway/static/gateway/css/app.css --minify",
+    "dev": "tailwindcss -i src/app.css -o ../src/django_ai_gateway/static/gateway/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "1.2.147",
+    "@iconify/tailwind4": "1.2.3",
+    "@tailwindcss/cli": "4.3.3",
+    "basecoat-css": "1.3.0",
+    "tailwindcss": "4.3.3"
+  }
+}
