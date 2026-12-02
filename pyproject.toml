@@ -1,7 +1,7 @@
 [project]
 name = "django-ai-gateway"
 dynamic = ["version"]
-description = "One URL and one key for every model. The LLM gateway for django-ai-sdk."
+description = "A self-hosted LLM gateway, built in Django."
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]

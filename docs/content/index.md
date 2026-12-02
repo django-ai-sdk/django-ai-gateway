@@ -2,10 +2,16 @@
 title: Django AI Gateway
 ---
 
-Django AI Gateway is the LLM gateway for [django-ai-sdk](https://github.com/django-ai-sdk/django-ai-sdk). Each project gets one virtual key. Apps send every model call to one URL with that key. The gateway sends the call to the project's active provider with the project's own key for that provider, and streams the reply back unchanged. You switch a project to another provider in the dashboard, and the proxy uses it within a second.
+Django AI Gateway is a self-hosted LLM gateway, built in Django. It works with [django-ai-sdk](https://github.com/django-ai-sdk/django-ai-sdk) and any app that speaks the OpenAI, Anthropic or Ollama API. Each project gets one virtual key. Apps send every model call to one URL with that key. The gateway sends the call to the project's active provider with the project's own key for that provider, and streams the reply back unchanged. You switch a project to another provider in the dashboard, and the proxy uses it within a second.
 
 :::caution[Alpha]
-The gateway is alpha. Version 0.0.1 on PyPI is a placeholder, so run it from a checkout of this repository until the first real release.
+- **Expect breaking changes.** APIs will shift as we find better patterns.
+- **Migrations might be reset.** Don't rely on database schema stability between versions.
+- **Not for production.** Use this for experimentation, prototypes, and side projects. Keep critical workloads elsewhere.
+- **Watch the repo.** Things change quickly. Star & watch to stay in the loop.
+- **Your feedback shapes the gateway.** Break things, open issues, tell us what hurts.
+
+We'd love to have you along for the ride, just keep your seatbelt on.
 :::
 
 ## Getting started

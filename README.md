@@ -1,9 +1,9 @@
 # Django AI Gateway
 
 <div align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/django-ai-sdk/django-ai-gateway/refs/heads/main/docs/assets/banner-dark.png"><img src="https://raw.githubusercontent.com/django-ai-sdk/django-ai-gateway/refs/heads/main/docs/assets/banner.png" alt="Django AI Gateway: one URL and one key for every model" width="100%"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/django-ai-sdk/django-ai-gateway/refs/heads/main/docs/assets/banner-dark.png"><img src="https://raw.githubusercontent.com/django-ai-sdk/django-ai-gateway/refs/heads/main/docs/assets/banner.png" alt="Django AI Gateway: a self-hosted LLM gateway, built in Django" width="100%"></picture>
   <br />
-  <i>The LLM gateway for django-ai-sdk.</i>
+  <i>A self-hosted LLM gateway, built in Django.</i>
   <br />
   <a href="https://github.com/django-ai-sdk/django-ai-sdk">SDK</a> ·
   <a href="https://pypi.org/project/django-ai-sdk/">SDK on PyPI</a> ·
@@ -15,8 +15,13 @@
 
 This is an **alpha**. Here's what that means for you:
 
-- **Version 0.0.1 on PyPI is a placeholder.** Run the gateway from a checkout of this repository until the first real release.
-- **Your feedback shapes it.** Break things, open issues and tell us what hurts.
+- **Expect breaking changes.** APIs will shift as we find better patterns.
+- **Migrations might be reset.** Don't rely on database schema stability between versions.
+- **Not for production.** Use this for experimentation, prototypes, and side projects. Keep critical workloads elsewhere.
+- **Watch the repo.** Things change quickly. Star & watch to stay in the loop.
+- **Your feedback shapes the gateway.** Break things, open issues, tell us what hurts.
+
+We'd love to have you along for the ride, just keep your seatbelt on.
 
 ## What it does
 
