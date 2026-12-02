@@ -1,0 +1,103 @@
+<section class="card gap-0 overflow-visible py-0"
+         aria-labelledby="providers-heading">
+  <header class="flex flex-wrap items-start justify-between gap-3 border-b py-4">
+    <div>
+      <h2 id="providers-heading" class="font-medium">Providers</h2>
+      <p class="text-muted-foreground text-sm">Routing to the active provider.</p>
+    </div>
+    {% if can_connect_more %}<button type="button"
+                                     class="btn"
+                                     data-size="sm"
+                                     data-open-dialog="connect-dialog"><span class="icon-[lucide--plus]" aria-hidden="true"></span>Add a provider</button>{% endif %}
+  </header>
+  {% if connections %}
+    <div class="item-group">
+      {% for connection in connections %}
+        {% if not forloop.first %}<hr>{% endif %}
+        <div class="item">
+          <section>
+            <h3 class="flex flex-wrap items-center gap-2 text-sm font-medium"><a href="{% url 'dashboard:provider' connection.provider_id %}"
+                                                                                 class="underline-offset-4 hover:underline">{{ connection.provider }}</a>{% if connection.provider_id == project.provider_id %}<span class="active-dot">Active</span>{% endif %}</h3>
+            <p class="text-sm">{% include "gateway/includes/key_set.html" %}{% if connection.missing_models and connection.provider_id != project.provider_id %} <span class="text-muted-foreground">· No model for {{ connection.missing_models|join:", " }}</span>{% endif %}</p>
+          </section>
+          <section class="flex-row! flex items-center gap-2">
+            {% if can_edit and connection.provider_id != project.provider_id %}<button type="submit"
+                                                                                       form="activate-{{ connection.pk }}"
+                                                                                       class="btn"
+                                                                                       data-variant="outline"
+                                                                                       data-size="sm">Make active</button>{% endif %}
+            {% if can_connections.change or can_connections.delete %}
+              <div id="connection-menu-{{ connection.pk }}" class="dropdown-menu">
+                <button type="button"
+                        id="connection-menu-{{ connection.pk }}-trigger"
+                        aria-haspopup="menu"
+                        aria-controls="connection-menu-{{ connection.pk }}-items"
+                        aria-expanded="false"
+                        class="btn"
+                        data-variant="ghost"
+                        data-size="icon-sm"
+                        aria-label="More for {{ connection.provider }}">
+                  <span class="icon-[lucide--ellipsis]" aria-hidden="true"></span>
+                </button>
+                <div id="connection-menu-{{ connection.pk }}-popover"
+                     data-popover
+                     aria-hidden="true"
+                     data-align="end"
+                     class="min-w-56">
+                  <div role="menu"
+                       id="connection-menu-{{ connection.pk }}-items"
+                       aria-labelledby="connection-menu-{{ connection.pk }}-trigger">
+                    {% if can_connections.change %}<button role="menuitem"
+                                                           type="button"
+                                                           data-open-dialog="key-dialog"
+                                                           data-dialog-action="{% url 'dashboard:project_connection' project.pk connection.pk 'key' %}"
+                                                           data-dialog-title="Replace the API key for {{ connection.provider }}"><span class="icon-[lucide--key-round]" aria-hidden="true"></span>{% if connection.key_state == "saved" %}Replace API key{% else %}Add API key{% endif %}</button>{% endif %}
+                    {% if can_connections.delete %}
+                      {% if connection.provider_id == project.provider_id %}
+                        <div role="menuitem"
+                             aria-disabled="true"><span class="icon-[lucide--unplug]"
+                                                        aria-hidden="true"></span>Remove</div>
+                        <p class="text-muted-foreground max-w-56 px-2 pb-1.5 text-xs">Make another provider active first.</p>
+                      {% else %}
+                        <button role="menuitem"
+                                type="submit"
+                                form="disconnect-{{ connection.pk }}"
+                                class="text-destructive"><span class="icon-[lucide--unplug]" aria-hidden="true"></span>Remove</button>
+                      {% endif %}
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+              {% if can_connections.delete and connection.provider_id != project.provider_id %}
+                <form method="post"
+                      action="{% url 'dashboard:project_connection' project.pk connection.pk 'disconnect' %}"
+                      id="disconnect-{{ connection.pk }}"
+                      hidden
+                      data-confirm-title="Remove {{ connection.provider }}?"
+                      data-confirm="The project's API key for {{ connection.provider }} is deleted. You can add the provider again later."
+                      data-confirm-action="Remove"
+                      data-confirm-pending="Removing…">
+                  {% csrf_token %}
+                </form>
+              {% endif %}
+            {% endif %}
+          </section>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty border-0 px-6 py-10">
+      <header>
+        <figure>
+          <span class="icon-[lucide--plug] size-5" aria-hidden="true"></span>
+        </figure>
+        <h3 class="font-medium">No providers yet</h3>
+        <p class="text-muted-foreground text-sm">Add one to start sending calls.</p>
+      </header>
+      {% if can_connect_more %}<button type="button"
+                                       class="btn"
+                                       data-size="sm"
+                                       data-open-dialog="connect-dialog"><span class="icon-[lucide--plus]" aria-hidden="true"></span>Add a provider</button>{% endif %}
+    </div>
+  {% endif %}
+</section>

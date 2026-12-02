@@ -1,0 +1,17 @@
+<form method="post"
+      action="{% url 'dashboard:project_add' %}"
+      novalidate
+      class="grid gap-1">
+  {% csrf_token %}
+  {% include "gateway/includes/field.html" with field=form.name %}
+  {% include "gateway/includes/field.html" with field=form.slug %}
+  {% include "gateway/includes/field.html" with field=form.provider %}
+  {% include "gateway/includes/field.html" with field=form.api_key %}
+  <p class="text-muted-foreground py-2 text-sm">Its key is shown once after adding.</p>
+  <footer class="flex justify-end gap-2 pt-2">
+    {% if in_sheet %}<button type="button" class="btn" data-variant="outline" data-close-dialog>Cancel</button>{% else %}<a href="{% url 'dashboard:projects' %}"
+                                                                                                                            class="btn"
+                                                                                                                            data-variant="outline">Cancel</a>{% endif %}
+    <button type="submit" class="btn" data-pending="Adding…">Add project</button>
+  </footer>
+</form>

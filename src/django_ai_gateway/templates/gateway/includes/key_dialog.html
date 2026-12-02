@@ -1,0 +1,22 @@
+<dialog id="key-dialog"
+        class="dialog"
+        aria-labelledby="key-dialog-title"{% if open_dialog == "key-dialog" %} data-open-on-load{% endif %}>
+  <div>
+    <header>
+      <h2 id="key-dialog-title" data-dialog-title>{% if key_connection %}Replace the API key for {{ key_connection.provider }}{% else %}Replace the API key{% endif %}</h2>
+      <p>The new key is used from the next call. The old one is deleted.</p>
+    </header>
+    <form method="post"
+          action="{% if key_connection %}{% url 'dashboard:project_connection' project.pk key_connection.pk 'key' %}{% endif %}"
+          class="grid gap-1"
+          novalidate
+          data-dialog-form>
+      {% csrf_token %}
+      {% include "gateway/includes/field.html" with field=key_form.api_key %}
+      <footer class="mt-2 flex justify-end gap-2">
+        <button type="button" class="btn" data-variant="outline" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn" data-pending="Saving…">Save key</button>
+      </footer>
+    </form>
+  </div>
+</dialog>

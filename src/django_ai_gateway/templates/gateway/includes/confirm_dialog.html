@@ -1,0 +1,38 @@
+<dialog id="confirm-dialog"
+        class="alert-dialog"
+        role="alertdialog"
+        aria-labelledby="confirm-dialog-title"
+        aria-describedby="confirm-dialog-description">
+  <div>
+    <header>
+      <figure class="confirm-icon flex size-10 items-center justify-center rounded-full">
+        <span class="icon-[lucide--triangle-alert] size-5" aria-hidden="true"></span>
+      </figure>
+      <h2 id="confirm-dialog-title"></h2>
+      <p id="confirm-dialog-description"></p>
+    </header>
+    <div class="alert confirm-warning" hidden>
+      <span class="icon-[lucide--circle-alert]" aria-hidden="true"></span>
+      <section id="confirm-dialog-warning">
+      </section>
+    </div>
+    <div class="confirm-type grid gap-2" hidden>
+      <label for="confirm-dialog-type"
+             class="text-sm">Type <b id="confirm-dialog-type-name"
+                                     class="font-mono"></b> to confirm</label>
+      <input id="confirm-dialog-type"
+             class="input"
+             autocomplete="off"
+             spellcheck="false"
+             data-1p-ignore
+             data-lpignore="true">
+    </div>
+    <footer>
+      <button type="button" class="btn" data-variant="outline" data-confirm-cancel>Cancel</button>
+      <button type="button" class="btn" data-confirm-accept></button>
+    </footer>
+  </div>
+  <form method="post" id="confirm-dialog-form" hidden>
+    {% csrf_token %}
+  </form>
+</dialog>

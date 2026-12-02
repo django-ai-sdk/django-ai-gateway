@@ -1,0 +1,35 @@
+{% load gateway_format %}
+<section class="card gap-0 py-0" aria-labelledby="limits-heading">
+  <details class="settings-section"{% if open_section == "limits" %} open{% endif %}>
+    <summary>
+      <div class="min-w-0">
+        <h2 id="limits-heading" class="font-medium">Limits</h2>
+        <p class="text-muted-foreground text-sm">Calls over a limit are refused.</p>
+      </div>
+      {% if can_edit %}<span class="btn settings-change" data-variant="outline" data-size="sm">Change</span>{% endif %}
+    </summary>
+    <dl class="stat-grid limit-tiles border-t">
+      {% include "gateway/includes/limit_tile.html" with label="Tokens a month" value=project.max_tokens_per_month meter=stats.month_limit meter_label="used this month" %}
+      {% include "gateway/includes/limit_tile.html" with label="Tokens a day" value=project.max_tokens_per_day meter=stats.day_limit meter_label="used today" %}
+      {% include "gateway/includes/limit_tile.html" with label="Requests a minute" value=project.max_requests_per_minute %}
+      {% include "gateway/includes/limit_tile.html" with label="Streaming at once" value=project.max_open_streams %}
+    </dl>
+    {% if can_edit %}
+      <form method="post"
+            action="{% url 'dashboard:project_section' project.pk 'limits' %}"
+            novalidate
+            class="settings-form">
+        {% csrf_token %}
+        <p class="text-muted-foreground text-sm">Off means no limit. 400K and 6M work.</p>
+        {% include "gateway/includes/limit_row.html" with field=limits_form.max_tokens_per_month switch=limits_form.max_tokens_per_month_on unit="tokens a month" meter=stats.month_limit meter_label="used this month" %}
+        {% include "gateway/includes/limit_row.html" with field=limits_form.max_tokens_per_day switch=limits_form.max_tokens_per_day_on unit="tokens a day" meter=stats.day_limit meter_label="used today" %}
+        {% include "gateway/includes/limit_row.html" with field=limits_form.max_requests_per_minute switch=limits_form.max_requests_per_minute_on unit="requests a minute" %}
+        {% include "gateway/includes/limit_row.html" with field=limits_form.max_open_streams switch=limits_form.max_open_streams_on unit="answers streaming at once" %}
+        <footer class="flex justify-end gap-2">
+          <button type="button" class="btn" data-variant="outline" data-close-details>Cancel</button>
+          <button type="submit" class="btn" data-pending="Saving…">Save limits</button>
+        </footer>
+      </form>
+    {% endif %}
+  </details>
+</section>

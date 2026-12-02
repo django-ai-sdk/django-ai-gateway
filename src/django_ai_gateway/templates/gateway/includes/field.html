@@ -1,0 +1,12 @@
+<div class="grid gap-2 py-4" id="{{ field.auto_id }}_row">
+  <label for="{{ field.id_for_label }}" class="text-sm font-medium">{{ field.label }}{% if not field.field.required and not quiet %}<span class="text-muted-foreground font-normal"> (optional)</span>{% endif %}</label>
+  {% if field.help_text %}<p class="text-muted-foreground -mt-1 text-xs leading-relaxed"
+                             id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  <div class="field min-w-0 max-w-md"{% if field.errors %} data-invalid="true"{% endif %}>
+    {% if suffix %}<div class="input-group" data-width="narrow">{{ field }}<span data-align="end" aria-hidden="true">{{ suffix }}</span></div>{% if field.field.widget.input_type == "number" %}<p class="text-muted-foreground mt-1 text-xs tabular-nums empty:hidden"
+                                                                                                                                                                                                   data-readout
+                                                                                                                                                                                                   aria-live="polite"></p>{% endif %}{% else %}{{ field }}{% endif %}
+    {% if field.errors %}<p class="text-destructive mt-1.5 text-sm"
+                            id="{{ field.auto_id }}_error">{{ field.errors|join:" " }}</p>{% endif %}
+  </div>
+</div>

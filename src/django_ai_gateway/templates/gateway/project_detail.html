@@ -1,0 +1,78 @@
+{% extends "gateway/base.html" %}
+{% block title %}{% if invalid %}Error: {% endif %}{{ project.name }} · {% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li><a href="{% url 'dashboard:projects' %}">Projects</a></li><li aria-current="page">{{ project.name }}</li>{% endblock %}
+{% block heading %}
+  <div class="flex items-center gap-3">
+    <span class="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg">
+      {% include "gateway/includes/icon.html" with name="Project" %}
+    </span>
+    <div class="min-w-0">
+      <h1 class="truncate text-2xl font-semibold tracking-tight">{{ project.name }}</h1>
+      <p class="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">{% include "gateway/includes/project_status.html" %}{% if project.provider %}<span>Routing to <b class="text-foreground font-medium">{{ project.provider }}</b></span>{% endif %}</p>
+    </div>
+  </div>
+{% endblock %}
+{% block actions %}
+  {% include "gateway/includes/project_header_actions.html" %}
+{% endblock %}
+{% block content %}
+  {% include "gateway/includes/activate_forms.html" %}
+  <div class="tabs" id="project-tabs" data-tab-url>
+    <nav role="tablist"
+         aria-orientation="horizontal"
+         aria-label="Project sections"
+         class="mb-6">
+      {% include "gateway/includes/tab.html" with name="overview" label="Overview" %}
+      {% include "gateway/includes/tab.html" with name="providers" label="Providers" %}
+      {% include "gateway/includes/tab.html" with name="limits" label="Limits" %}
+      {% include "gateway/includes/tab.html" with name="settings" label="Settings" %}
+    </nav>
+    <div role="tabpanel"
+         id="panel-overview"
+         aria-labelledby="tab-overview"
+         tabindex="-1"
+         class="grid gap-6"{% if tab != "overview" %} hidden{% endif %}>
+      {% if setup %}
+        {% include "gateway/includes/project_setup.html" %}
+      {% endif %}
+      {% if stats %}
+        {% include "gateway/includes/project_usage.html" %}
+      {% endif %}
+      {% if not setup %}
+        {% include "gateway/includes/connect_card.html" %}
+      {% endif %}
+    </div>
+    <div role="tabpanel"
+         id="panel-providers"
+         aria-labelledby="tab-providers"
+         tabindex="-1"
+         class="grid gap-6"{% if tab != "providers" %} hidden{% endif %}>
+      {% include "gateway/includes/project_connections.html" %}
+    </div>
+    <div role="tabpanel"
+         id="panel-limits"
+         aria-labelledby="tab-limits"
+         tabindex="-1"
+         class="grid gap-6"{% if tab != "limits" %} hidden{% endif %}>
+      {% include "gateway/includes/project_limits.html" %}
+    </div>
+    <div role="tabpanel"
+         id="panel-settings"
+         aria-labelledby="tab-settings"
+         tabindex="-1"
+         class="grid gap-6"{% if tab != "settings" %} hidden{% endif %}>
+      {% include "gateway/includes/project_settings.html" %}
+    </div>
+  </div>
+{% endblock %}
+{% block dialogs %}
+  {% if can_edit %}
+    {% include "gateway/includes/confirm_dialog.html" %}
+    {% if can_connections.add %}
+      {% include "gateway/includes/connect_dialog.html" %}
+    {% endif %}
+    {% if can_connections.change %}
+      {% include "gateway/includes/key_dialog.html" %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

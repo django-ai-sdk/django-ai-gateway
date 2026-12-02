@@ -1,0 +1,9 @@
+<section class="empty m-3 p-8">
+  <header>
+    <figure class="bg-muted text-foreground mb-3 flex size-10 items-center justify-center rounded-lg">
+      {% include "gateway/includes/icon.html" %}
+    </figure>
+    <h3 class="font-medium">{{ title }}</h3>
+    <p class="text-muted-foreground text-sm">{% if clear_url %}Nothing matches these filters. <a href="{{ clear_url }}">Clear all filters</a>{% else %}{% include "gateway/includes/description.html" %}{% endif %}</p>
+  </header>
+</section>

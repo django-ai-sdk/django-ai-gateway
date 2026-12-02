@@ -1,0 +1,13 @@
+<section class="card gap-0 py-0" aria-labelledby="connect-heading">
+  {% include "gateway/includes/section.html" with title="Connect your app" text="The address and key your app needs." id="connect-heading" %}
+  <div class="grid gap-4 px-6 py-4">
+    <dl class="detail-list">
+      <div><dt>Gateway address</dt><dd>{% include "gateway/includes/copy_field.html" with copy_id="gateway-url" value=gateway_url label="Gateway address" %}</dd></div>
+      <div><dt>Virtual key</dt><dd>{% if project.virtual_key_prefix %}<span class="font-mono" translate="no" title="Only the start is stored">vk_{{ project.virtual_key_prefix }}_XXXXXX</span>{% else %}Not issued yet.{% endif %}</dd></div>
+    </dl>
+    <details>
+      <summary class="text-primary cursor-pointer text-sm">Show setup code</summary>
+      <div class="mt-3">{% include "gateway/includes/connect_snippets.html" with tabs_id="overview" %}</div>
+    </details>
+  </div>
+</section>

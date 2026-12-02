@@ -1,0 +1,49 @@
+<section class="card gap-0 py-0"
+         aria-labelledby="{{ formset.prefix }}-heading"
+         id="{{ formset.prefix }}-group">
+  <header class="border-b py-4">
+    <h2 id="{{ formset.prefix }}-heading" class="font-medium">{{ title }}</h2>
+    <p class="text-muted-foreground text-sm">{{ text }}</p>
+  </header>
+  {{ formset.management_form }}
+  {% if formset.non_form_errors %}<div role="alert"
+                                       class="text-destructive border-b px-6 py-3 text-sm">{{ formset.non_form_errors|join:" " }}</div>{% endif %}
+  <div class="table-container">
+    <table class="table form-table">
+      <thead>
+        <tr>
+          {% for field in formset.empty_form.visible_fields %}{% if field.name != "DELETE" %}<th scope="col">{{ field.label }}</th>{% endif %}{% endfor %}
+          <th scope="col"><span class="sr-only">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody id="{{ formset.prefix }}-rows">
+        {% for row in formset %}
+          {% if row.non_field_errors %}<tr><td colspan="9"
+                                               class="text-destructive text-sm whitespace-normal">{{ row.non_field_errors|join:" " }}</td></tr>{% endif %}
+          <tr>
+            {% for field in row.visible_fields %}
+              {% if field.name != "DELETE" %}
+                <td>{% if forloop.first %}{% for hidden in row.hidden_fields %}{{ hidden }}{% endfor %}{% endif %}{% if not forloop.first %}<span class="text-muted-foreground block text-xs sm:hidden">{{ field.label }}</span>{% endif %}{{ field }}{% if field.errors %}<p class="text-destructive mt-1.5 text-sm whitespace-normal"
+                                                                                                                                                                                                                                                                              id="{{ field.auto_id }}_error">{{ field.errors|join:" " }}</p>{% endif %}{% if forloop.first %}<p class="removed-note text-destructive mt-1.5 text-xs">Removed on save</p>{% endif %}</td>
+              {% endif %}
+            {% endfor %}
+            <td class="text-right">{% if row.instance.pk %}<label class="btn remove-toggle" data-variant="ghost" data-size="sm">{{ row.DELETE }}<span class="when-off">Remove</span><span class="when-on">Undo</span></label>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <template id="{{ formset.prefix }}-template">
+    <tr>
+      {% for field in formset.empty_form.visible_fields %}{% if field.name != "DELETE" %}<td>{% if forloop.first %}{% for hidden in formset.empty_form.hidden_fields %}{{ hidden }}{% endfor %}{% endif %}{{ field }}</td>{% endif %}{% endfor %}
+      <td class="text-right">{% include "gateway/includes/remove_row.html" %}</td>
+    </tr>
+  </template>
+  <footer class="border-t px-3 py-3">
+    <button type="button"
+            class="btn"
+            data-variant="ghost"
+            data-size="sm"
+            data-formset-add="{{ formset.prefix }}"><span class="icon-[lucide--plus]" aria-hidden="true"></span>{{ add_label }}</button>
+  </footer>
+</section>

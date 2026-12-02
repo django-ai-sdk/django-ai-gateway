@@ -1,0 +1,136 @@
+{% extends "gateway/base.html" %}
+{% load humanize gateway_format %}
+{% block title %}Overview ·{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
+  <p class="text-muted-foreground mt-1 text-sm">Compared with the period before.</p>
+{% endblock %}
+{% block actions %}
+  <div class="flex flex-wrap items-center gap-2">
+    {% if overview %}<nav class="button-group" aria-label="Time range">{% for choice in ranges %}<a href="{{ choice.url }}"
+                                                                                                    class="btn"
+                                                                                                    data-variant="{% if choice.selected %}secondary{% else %}outline{% endif %}"
+                                                                                                    data-size="sm"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}</nav>{% endif %}
+    {% if can_add_project %}<a href="{% url 'dashboard:project_add' %}"
+                               class="btn"
+                               data-size="sm"><span class="icon-[lucide--plus]" aria-hidden="true"></span>Add project</a>{% endif %}
+  </div>
+{% endblock %}
+{% block content %}
+  {% if overview %}
+    <div class="grid gap-6">
+      <dl class="card stat-grid gap-0 py-0">
+        {% for tile in overview.tiles %}
+          <div class="stat">
+            <dt>{{ tile.label }}</dt>
+            <dd class="tabular-nums">{% if tile.value is None %}–{% elif tile.kind == "count" %}<span title="{{ tile.value|intcomma }}">{{ tile.value|compact }}</span>{% elif tile.kind == "percent" %}{{ tile.value }}%{% else %}{{ tile.value|duration }}{% endif %}</dd>
+            {% if tile.change is not None %}<p class="change {% if tile.change == 0 %}{% elif tile.lower_is_better %}{% if tile.change < 0 %}is-good{% else %}is-bad{% endif %}{% elif tile.change > 0 %}is-good{% else %}is-bad{% endif %}">{% if tile.change > 0 %}↑ {{ tile.change }}%{% elif tile.change < 0 %}↓ {{ tile.change|cut:"-" }}%{% else %}No change{% endif %} <span class="text-muted-foreground">vs the period before</span></p>{% else %}<p class="text-muted-foreground text-xs">{% firstof tile.note "No earlier period yet" %}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </dl>
+      {% if overview.has_calls %}
+        <section class="card gap-0 py-0" aria-labelledby="tokens-heading">
+          {% include "gateway/includes/section.html" with title="Tokens" text="Busiest projects on the right." id="tokens-heading" %}
+          <div class="grid gap-6 px-6 py-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <figure>
+              <ol class="usage-chart h-48"
+                  aria-label="Tokens per {% if overview.hourly %}hour{% else %}day{% endif %}">
+                {% for bar in overview.chart %}
+                  <li title="{% if overview.hourly %}{{ bar.key|date:'H:i' }}{% else %}{{ bar.key|date:'j M' }}{% endif %}: {{ bar.total|intcomma }} tokens">
+                    <span class="sr-only">{% if overview.hourly %}{{ bar.key|date:"H:i" }}{% else %}{{ bar.key|date:"j M" }}{% endif %}: {{ bar.total|intcomma }} tokens</span>
+                    <span class="usage-bar"
+                          style="height: {{ bar.percent|floatformat:2 }}%"
+                          aria-hidden="true"></span>
+                  </li>
+                {% endfor %}
+              </ol>
+              <figcaption class="text-muted-foreground mt-1 flex justify-between text-xs"
+                          aria-hidden="true"><span>{% with first=overview.chart.0 %}{% if overview.hourly %}{{ first.key|date:"H:i" }}{% else %}{{ first.key|date:"j M" }}{% endif %}{% endwith %}</span><span>{% if overview.hourly %}This hour{% else %}Today{% endif %}</span></figcaption>
+            </figure>
+            <ol class="ranked-list" aria-label="Projects by tokens">
+              {% for item in overview.legend %}
+                <li>
+                  <span class="min-w-0 flex-1 truncate">{% if item.url %}<a href="{{ item.url }}" class="underline-offset-4 hover:underline">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</span>
+                  <span class="tabular-nums" title="{{ item.tokens|intcomma }} tokens">{{ item.tokens|compact }}</span>
+                  <span class="text-muted-foreground w-10 text-end text-xs tabular-nums">{{ item.share }}%</span>
+                </li>
+              {% endfor %}
+            </ol>
+          </div>
+        </section>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <section class="card gap-0 py-0" aria-labelledby="closest-heading">
+            {% include "gateway/includes/section.html" with title="Closest to a limit" text="Today and this month." id="closest-heading" %}
+            {% if overview.closest %}
+              <ul class="divide-y">
+                {% for item in overview.closest %}
+                  <li class="px-6 py-3"><a href="{% url 'dashboard:project' item.project.pk %}?tab=limits"
+                                           class="text-sm font-medium underline-offset-4 hover:underline">{{ item.project.name }}</a>{% if item.period == "day" %}{% include "gateway/includes/limit_meter.html" with limit=item label="of today's limit" %}{% else %}{% include "gateway/includes/limit_meter.html" with limit=item label="of this month's limit" %}{% endif %}</li>
+                {% endfor %}
+              </ul>
+      {% else %}<p class="text-muted-foreground px-6 py-4 text-sm">No limits in use yet.</p>{% endif %}
+        </section>
+        <section class="card gap-0 py-0" aria-labelledby="failures-heading">
+          {% include "gateway/includes/section.html" with title="Recent failures" text="Refused or failed calls." id="failures-heading" %}
+          {% if overview.failures %}
+            <ul class="divide-y">
+              {% for call in overview.failures %}
+                <li class="flex items-center gap-3 px-6 py-3 text-sm">
+                  {% if call.status_code >= 500 %}<span class="badge" data-variant="destructive">{{ call.status_code }}</span>{% else %}<span class="badge badge-warning">{{ call.status_code }}</span>{% endif %}
+                  <span class="min-w-0 flex-1 truncate">{{ call.project.name }} · <span class="font-mono text-xs" translate="no">{{ call.model }}</span> · {{ call.provider }}</span>
+                  <span class="text-muted-foreground text-xs"
+                        title="{{ call.started_at|date:'j M Y, H:i:s' }} UTC">{{ call.started_at|naturaltime }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <p class="border-t px-6 py-3 text-sm"><a href="{% url 'dashboard:usage' %}?range={% if range_key == "24h" %}24h{% elif range_key == "30d" %}30d{% else %}7d{% endif %}"
+                                                     class="text-primary underline-offset-4 hover:underline">All usage in this period →</a></p>
+      {% else %}<p class="text-muted-foreground px-6 py-4 text-sm">No failures in this period.</p>{% endif %}
+        </section>
+        </div>
+        <section class="card gap-0 py-0" aria-labelledby="providers-health-heading">
+          {% include "gateway/includes/section.html" with title="Providers" text="Calls and failures per provider." id="providers-health-heading" %}
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">Provider</th>
+                  <th scope="col" class="numeric">Calls</th>
+                  <th scope="col" class="numeric">Failed</th>
+                </tr>
+              </thead>
+              <tbody>{% for row in overview.providers %}<tr><td>{{ row.provider }}</td><td class="numeric">{{ row.calls|intcomma }}</td><td class="numeric{% if row.failed %} text-destructive{% endif %}">{{ row.failed_percent }}%</td></tr>{% endfor %}</tbody>
+            </table>
+          </div>
+        </section>
+      {% else %}
+        <section class="card empty border-dashed p-10">
+          <header>
+            <figure class="bg-muted mb-3 flex size-10 items-center justify-center rounded-lg">
+              <span class="icon-[lucide--activity] size-5" aria-hidden="true"></span>
+            </figure>
+            <h3 class="font-medium">No calls in this period</h3>
+            <p class="text-muted-foreground text-sm">Try a longer range, or set up a project.</p>
+          </header>
+          {% if can_see_projects %}<a href="{% url 'dashboard:projects' %}"
+                                      class="btn"
+                                      data-variant="outline"
+                                      data-size="sm">Go to projects</a>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+  {% elif can_see_projects %}
+    <p class="text-sm"><a href="{% url 'dashboard:projects' %}"
+                          class="text-primary underline-offset-4 hover:underline">Go to projects →</a></p>
+  {% else %}
+    <section class="empty rounded-xl border p-10">
+      <header>
+        <figure class="bg-muted mb-3 flex size-10 items-center justify-center rounded-lg">
+          <span class="icon-[lucide--lock] size-5" aria-hidden="true"></span>
+        </figure>
+        <h3 class="font-medium">Nothing to show</h3>
+        <p class="text-muted-foreground text-sm">You don’t have access to anything yet. Ask an admin to give you access.</p>
+      </header>
+    </section>
+  {% endif %}
+{% endblock %}

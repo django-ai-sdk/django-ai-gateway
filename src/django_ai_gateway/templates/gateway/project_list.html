@@ -1,0 +1,56 @@
+{% extends "gateway/base.html" %}
+{% load humanize gateway_format %}
+{% block title %}Projects ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li aria-current="page">Projects</li>{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Projects</h1>
+  <p class="text-muted-foreground mt-1 text-sm">
+    {% include "gateway/includes/description.html" with name="Project" %}
+  </p>
+{% endblock %}
+{% block actions %}{% if perms.gateway.add_project %}<a href="{% url 'dashboard:project_add' %}"
+                                                        class="btn"
+                                                        data-open-dialog="new-project-sheet"><span class="icon-[lucide--plus]" aria-hidden="true"></span>Add project</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="card gap-0 overflow-hidden py-0">
+    {% if object_list %}
+      <div class="table-container">
+        <table id="project-list" class="table">
+          <thead>
+            <tr>
+              <th scope="col">Project</th>
+              <th scope="col">Routing to</th>
+              <th scope="col">Status</th>
+              <th scope="col" class="numeric">Calls today</th>
+              <th scope="col" class="numeric">Tokens today</th>
+              <th scope="col">Closest limit</th>
+              <th scope="col">Last call</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for project in object_list %}
+              <tr>
+                <th scope="row"><a href="{% url 'dashboard:project' project.pk %}">{{ project.name }}</a><span class="text-muted-foreground block font-mono text-xs font-normal"
+                                                                                                               translate="no">{{ project.slug }}</span></th>
+                <td>{% if project.provider %}{{ project.provider.name }}{% else %}<span class="text-muted-foreground">–</span>{% endif %}</td>
+                <td>{% include "gateway/includes/project_status.html" %}</td>
+                <td class="numeric">{{ project.calls_today|intcomma }}</td>
+                <td class="numeric" title="{{ project.tokens_today|intcomma }}">{{ project.tokens_today|compact }}</td>
+                <td class="min-w-40">{% if project.tightest %}{% include "gateway/includes/limit_meter.html" with limit=project.tightest label=project.tightest.label %}{% else %}<span class="text-muted-foreground text-sm">No token limit</span>{% endif %}</td>
+                <td class="text-muted-foreground text-sm">{% if project.last_call_at %}<span title="{{ project.last_call_at|date:'j M Y, H:i:s' }} UTC">{{ project.last_call_at|naturaltime }}</span>{% else %}Never{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include "gateway/includes/empty.html" with name="Project" title="No projects yet" %}
+    {% endif %}
+    {% include "gateway/includes/pagination.html" with count=paginator.count noun="project" plural="projects" %}
+  </div>
+{% endblock %}
+{% block dialogs %}
+  {% if perms.gateway.add_project and new_project_form %}
+    {% include "gateway/includes/new_project_sheet.html" with form=new_project_form %}
+  {% endif %}
+{% endblock %}

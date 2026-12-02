@@ -1,0 +1,4 @@
+<div class="button-group choice-group"
+     role="radiogroup"
+     aria-label="{{ widget.label }}"{% if widget.attrs.id %} id="{{ widget.attrs.id }}"{% endif %}>{% for group, options, index in widget.optgroups %}{% for option in options %}<label class="btn" data-variant="outline" data-size="sm"><input type="{{ option.type }}"
+                                                                                                                                                                                                                                                 name="{{ option.name }}"{% if option.value != None %} value="{{ option.value|stringformat:'s' }}"{% endif %}{% include "django/forms/widgets/attrs.html" with widget=option %}>{{ option.label }}</label>{% endfor %}{% endfor %}</div>

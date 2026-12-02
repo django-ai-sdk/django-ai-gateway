@@ -1,0 +1,7 @@
+<button type="button"
+        role="tab"
+        id="tab-{{ name }}"
+        aria-controls="panel-{{ name }}"
+        aria-selected="{% if tab == name %}true{% else %}false{% endif %}"
+        tabindex="{% if tab == name %}0{% else %}-1{% endif %}"
+        data-tab="{{ name }}">{{ label }}</button>

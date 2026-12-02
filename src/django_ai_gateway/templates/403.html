@@ -1,0 +1,19 @@
+{% extends "gateway/base.html" %}
+{% block title %}Not allowed ·{% endblock %}
+{% block body %}
+  <main class="bg-muted/40 relative flex min-h-screen flex-col items-center justify-center p-4">
+    <div class="absolute top-4 right-4">{% include "gateway/includes/theme_toggle.html" %}</div>
+    <div class="w-full max-w-md">
+      {% include "gateway/includes/brand.html" with centered=True %}
+      <div class="card">
+        <header>
+          <h2>Not allowed</h2>
+          <p>Your account does not have permission for this page.</p>
+        </header>
+        <footer>
+          <a class="btn-outline" href="{% url 'dashboard:overview' %}">Back to the overview</a>
+        </footer>
+      </div>
+    </div>
+  </main>
+{% endblock %}

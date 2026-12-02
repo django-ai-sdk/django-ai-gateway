@@ -1,0 +1,12 @@
+<div class="mt-2">
+  <div class="progress"
+       role="meter"
+       aria-valuemin="0"
+       aria-valuemax="100"
+       aria-valuenow="{{ limit.percent }}"
+       aria-label="{{ limit.percent }}% {{ label }}">
+    <span class="{% if limit.percent >= 100 %}bg-destructive!{% elif limit.percent >= 80 %}bg-amber-500!{% endif %}"
+          style="width: {{ limit.percent }}%"></span>
+  </div>
+  <p class="{% if limit.percent >= 100 %}text-destructive{% elif limit.percent >= 80 %}text-amber-700 dark:text-amber-400{% else %}text-muted-foreground{% endif %} mt-1 text-xs">{{ limit.percent }}% {{ label }}</p>
+</div>

@@ -1,0 +1,39 @@
+{% extends "gateway/base.html" %}
+{% block title %}New virtual key ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li><a href="{% url 'dashboard:projects' %}">Projects</a></li><li><a href="{% url 'dashboard:project' project.pk %}">{{ project.name }}</a></li><li aria-current="page">New virtual key</li>{% endblock %}
+{% block heading %}<h1 class="text-2xl font-semibold tracking-tight">Virtual key for {{ project.name }}</h1>{% endblock %}
+{% block content %}
+  <div class="grid max-w-3xl gap-6">
+    <section class="card gap-0 py-0" aria-labelledby="key-heading">
+      <header class="border-b py-4">
+        <h2 id="key-heading" class="font-medium">Save this key now</h2>
+        <p class="text-muted-foreground text-sm">{% if replaced %}The previous key stopped working. {% endif %}Use it as the API key in your apps.</p>
+      </header>
+      <div class="grid gap-4 px-6 py-4">
+        <div class="alert">
+          <span class="icon-[lucide--info]" aria-hidden="true"></span>
+          <h3>You won't see it again.</h3>
+          <section>
+            We don't keep a copy. If it gets lost, issue a new one.
+          </section>
+        </div>
+        <div class="snippet">
+          <pre translate="no" id="virtual-key">{{ token }}</pre>
+          <button type="button"
+                  class="btn"
+                  data-size="sm"
+                  data-copy="#virtual-key"><span class="icon-[lucide--copy]"
+                                                 aria-hidden="true"></span>Copy key</button>
+        </div>
+      </div>
+    </section>
+    <section class="card gap-0 py-0" aria-labelledby="connect-heading">
+      <header class="border-b py-4">
+        <h2 id="connect-heading" class="font-medium">Connect your app</h2>
+        <p class="text-muted-foreground text-sm">Your apps reach the gateway at <code class="font-mono" translate="no">{{ gateway_url }}</code>. The code below already includes the new key.</p>
+      </header>
+      <div class="px-6 py-4">{% include "gateway/includes/connect_snippets.html" with tabs_id="key" %}</div>
+    </section>
+    <div><a href="{% url 'dashboard:project' project.pk %}" class="btn">Done, back to {{ project.name }}</a></div>
+  </div>
+{% endblock %}

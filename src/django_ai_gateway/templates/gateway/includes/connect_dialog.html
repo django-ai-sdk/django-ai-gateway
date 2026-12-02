@@ -1,0 +1,24 @@
+<dialog id="connect-dialog"
+        class="dialog"
+        aria-labelledby="connect-dialog-title"{% if open_dialog == "connect-dialog" %} data-open-on-load{% endif %}>
+  <div>
+    <header>
+      <h2 id="connect-dialog-title">Add a provider</h2>
+      <p>{{ project.name }} calls it with its own API key.</p>
+    </header>
+    <form method="post"
+          action="{% url 'dashboard:project_section' project.pk 'connect' %}"
+          class="grid gap-1"
+          novalidate>
+      {% csrf_token %}
+      {% if connect_form.non_field_errors %}<p class="text-destructive text-sm">{{ connect_form.non_field_errors|join:" " }}</p>{% endif %}
+      {% include "gateway/includes/field.html" with field=connect_form.provider %}
+      {% include "gateway/includes/field.html" with field=connect_form.api_key %}
+      <label class="flex items-center gap-2 py-2 text-sm">{{ connect_form.make_active }}{{ connect_form.make_active.label }}</label>
+      <footer class="mt-2 flex justify-end gap-2">
+        <button type="button" class="btn" data-variant="outline" data-close-dialog>Cancel</button>
+        <button type="submit" class="btn" data-pending="Adding…">Add provider</button>
+      </footer>
+    </form>
+  </div>
+</dialog>

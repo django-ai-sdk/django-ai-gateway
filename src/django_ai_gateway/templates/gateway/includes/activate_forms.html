@@ -1,0 +1,15 @@
+{% if can_edit %}
+  {% for connection in connections %}
+    {% if connection.provider_id != project.provider_id %}
+      <form method="post" action="{% url 'dashboard:project_section' project.pk 'active' %}" id="activate-{{ connection.pk }}" hidden data-confirm-title="Send calls to {{ connection.provider }}?" data-confirm="New calls go to {{ connection.provider }} right away. You can switch back at any time." data-confirm-safe data-confirm-action="Switch to {{ connection.provider }}" data-confirm-pending="Switching…"{% if connection.missing_models %} data-confirm-warning="{{ connection.provider }} has no model for {{ connection.missing_models|join:', ' }}, used in the last 7 days. Calls for {% if connection.missing_models|length == 1 %}it{% else %}them{% endif %} will fail until you add {% if connection.missing_models|length == 1 %}it{% else %}them{% endif %} on the provider page."{% endif %}>
+        {% csrf_token %}
+        <input type="hidden"
+               name="provider"
+               value="{{ connection.provider_id }}"><input type="hidden"
+                                                           name="tab"
+                                                           value="{{ tab }}"
+                                                           data-current-tab>
+      </form>
+    {% endif %}
+  {% endfor %}
+{% endif %}

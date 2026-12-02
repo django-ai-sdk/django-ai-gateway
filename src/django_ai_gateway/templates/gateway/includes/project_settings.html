@@ -1,0 +1,45 @@
+<section class="card gap-0 py-0" aria-labelledby="name-heading">
+  <details class="settings-section"{% if open_section == "name" %} open{% endif %}>
+    <summary>
+      <div class="min-w-0">
+        <h2 id="name-heading" class="font-medium">Name</h2>
+        <p class="text-muted-foreground text-sm">Shown in this dashboard only.</p>
+        <p class="settings-summary"><span>{{ project.name }}</span></p>
+      </div>
+      {% if can_edit %}<span class="btn settings-change" data-variant="outline" data-size="sm">Change</span>{% endif %}
+    </summary>
+    {% if can_edit %}
+      <form method="post"
+            action="{% url 'dashboard:project_section' project.pk 'name' %}"
+            novalidate
+            class="settings-form">
+        {% csrf_token %}
+        {% include "gateway/includes/field.html" with field=name_form.name %}
+        <footer class="flex justify-end gap-2">
+          <button type="button" class="btn" data-variant="outline" data-close-details>Cancel</button>
+          <button type="submit" class="btn" data-pending="Saving…">Save name</button>
+        </footer>
+      </form>
+    {% endif %}
+  </details>
+</section>
+<section class="card gap-0 py-0" aria-labelledby="facts-heading">
+  {% include "gateway/includes/section.html" with title="About this project" id="facts-heading" %}
+  <dl class="detail-list px-6 py-4">
+    <div>
+      <dt>Slug</dt>
+      <dd>
+        <span class="font-mono"
+              translate="no">{{ project.slug }}</span><span class="text-muted-foreground block text-xs">Can't be changed.</span>
+      </dd>
+    </div>
+    <div><dt>Virtual key</dt><dd>{% if project.virtual_key_prefix %}<span class="font-mono" translate="no" title="Only the start is stored">vk_{{ project.virtual_key_prefix }}_XXXXXX</span>{% else %}Not issued yet.{% endif %}</dd></div>
+    <div><dt>Status</dt><dd>{% include "gateway/includes/project_status.html" %}{% if project.disabled_at %} <span class="text-muted-foreground text-xs">since {{ project.disabled_at|date:"j M Y, H:i" }} UTC</span>{% endif %}</dd></div>
+    <div>
+      <dt>Last changed</dt>
+      <dd>
+        {{ project.updated_at|date:"j M Y, H:i" }} UTC
+      </dd>
+    </div>
+  </dl>
+</section>

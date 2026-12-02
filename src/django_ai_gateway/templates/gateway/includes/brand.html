@@ -1,0 +1,13 @@
+{% load static %}
+<a href="{% url 'dashboard:overview' %}"
+   class="flex items-center gap-2.5 {% if centered %}mb-6 justify-center{% elif not compact %}p-2{% endif %}">
+  <img src="{% static 'gateway/img/pony.png' %}"
+       alt=""
+       class="{% if compact %}size-7{% else %}size-9{% endif %} shrink-0 [image-rendering:pixelated]"
+       width="36"
+       height="36">
+  <span class="flex flex-col leading-tight">
+    <span class="text-sm font-semibold">AI Gateway</span>
+    {% if not compact %}<span class="text-muted-foreground text-xs">Django AI SDK</span>{% endif %}
+  </span>
+</a>

@@ -1,0 +1,16 @@
+<div class="bg-background/90 sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t px-4 py-3 backdrop-blur md:-mx-8 md:px-8"{% if not adding %} data-save-bar{% endif %}>
+  <p class="text-muted-foreground text-sm"
+     data-save-note
+     aria-live="polite">{% if invalid %}Not saved yet: see the marked fields{% endif %}</p>
+  <div class="ms-auto flex flex-wrap items-center gap-2">
+    {% if adding %}<a href="{{ cancel_url }}" class="btn" data-variant="ghost">Cancel</a>{% else %}<a href="{{ request.path }}"
+                                                                                                      class="btn"
+                                                                                                      data-variant="ghost"
+                                                                                                      data-discard>Discard</a>{% endif %}
+    <button type="submit"
+            class="btn"
+            name="_continue"
+            value="1"
+            data-pending="Saving…">{% if adding %}Add{% else %}Save{% endif %}</button>
+  </div>
+</div>

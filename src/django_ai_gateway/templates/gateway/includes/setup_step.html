@@ -1,0 +1,19 @@
+<li class="item">
+  <figure aria-hidden="true">{% if done %}<span class="icon-[lucide--circle-check] text-primary size-5"></span>{% else %}<span class="text-muted-foreground flex size-5 items-center justify-center rounded-full border text-xs">{{ number }}</span>{% endif %}</figure>
+  <section>
+    <h3 class="text-sm font-medium{% if done %} text-muted-foreground line-through{% endif %}">{{ title }}<span class="sr-only">{% if done %}: done{% else %}: to do{% endif %}</span></h3>
+    {% if not done %}<p class="text-muted-foreground text-sm">{{ text }}</p>{% endif %}
+    {% if call_step and not done and setup.key %}
+      <details class="mt-2">
+        <summary class="text-primary cursor-pointer text-sm">Show setup code</summary>
+        <div class="mt-3">{% include "gateway/includes/connect_snippets.html" with tabs_id="setup" %}</div>
+      </details>
+    {% endif %}
+  </section>
+  {% if key_step and not done and can_edit %}
+    <section>
+      <form method="post"
+            action="{% url 'dashboard:project_issue_key' project.pk %}">{% csrf_token %}<button type="submit" class="btn" data-size="sm" data-pending="Issuing…"><span class="icon-[lucide--key-round]" aria-hidden="true"></span>Issue key</button></form>
+    </section>
+  {% endif %}
+</li>

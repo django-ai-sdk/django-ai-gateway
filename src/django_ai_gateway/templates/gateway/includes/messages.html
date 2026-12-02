@@ -1,0 +1,48 @@
+{% for message in messages %}
+  {% if message.level_tag != "success" %}
+    <div class="alert mb-6"{% if message.level_tag == "error" %} data-variant="destructive" role="alert"{% else %} role="status"{% endif %}>
+      {% if message.level_tag == "error" %}
+        <span class="icon-[lucide--circle-alert]" aria-hidden="true"></span>
+      {% elif message.level_tag == "warning" %}
+        <span class="icon-[lucide--triangle-alert]" aria-hidden="true"></span>
+      {% else %}
+        <span class="icon-[lucide--info]" aria-hidden="true"></span>
+      {% endif %}
+      <h2 class="font-normal">{{ message|capfirst }}</h2>
+    </div>
+  {% endif %}
+{% endfor %}
+<div id="toaster" class="toaster">
+  {% for message in messages %}
+    {% if message.level_tag == "success" %}
+      <div class="toast"
+           role="status"
+           aria-atomic="true"
+           aria-hidden="false"
+           data-category="success"{% if "undo" in message.extra_tags %} data-duration="12000"{% endif %}>
+        <div class="toast-content">
+          <span class="icon-[lucide--circle-check] text-primary size-5"
+                aria-hidden="true"></span>
+          <section>
+            <h2>{{ message|capfirst }}</h2>
+          </section>
+          {% with undo=message.extra_tags.split %}
+            {% if undo.0 == "undo" and undo.1 == project.pk|stringformat:"s" %}
+              <footer>
+                <form method="post"
+                      action="{% url 'dashboard:project_section' project.pk 'active' %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="provider" value="{{ undo.2 }}">
+                  <input type="hidden"
+                         name="tab"
+                         value="{{ request.GET.tab|default:'overview' }}">
+                  <button type="submit" class="btn" data-variant="outline" data-size="sm">Undo</button>
+                </form>
+              </footer>
+            {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>

@@ -1,0 +1,16 @@
+{% load humanize gateway_format %}
+<div class="stat">
+  <dt>{{ label }}</dt>
+  {% if value is None %}
+    <dd class="text-muted-foreground">
+      No limit
+    </dd>
+  {% else %}
+    <dd class="tabular-nums" title="{{ value|intcomma }}">
+      {{ value|compact }}
+    </dd>
+    {% if meter %}
+      {% include "gateway/includes/limit_meter.html" with limit=meter label=meter_label %}
+    {% endif %}
+  {% endif %}
+</div>

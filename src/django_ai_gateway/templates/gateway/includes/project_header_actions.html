@@ -1,0 +1,119 @@
+{% if can_edit %}
+  <div class="flex flex-wrap items-center gap-2">
+    <div id="active-menu" class="dropdown-menu">
+      <button type="button"
+              id="active-menu-trigger"
+              aria-haspopup="menu"
+              aria-controls="active-menu-items"
+              aria-expanded="false"
+              class="btn"
+              data-variant="outline"
+              data-size="sm">
+        <span class="icon-[lucide--route]" aria-hidden="true"></span>{% if project.provider %}Active: {{ project.provider }}{% else %}Choose a provider{% endif %}<span class="icon-[lucide--chevron-down] size-4" aria-hidden="true"></span>
+      </button>
+      <div id="active-menu-popover"
+           data-popover
+           aria-hidden="true"
+           data-align="end"
+           class="min-w-64">
+        <div role="menu"
+             id="active-menu-items"
+             aria-labelledby="active-menu-trigger">
+          <div role="heading"
+               aria-level="2"
+               class="text-muted-foreground px-2 py-1.5 text-xs">Send calls to</div>
+          {% for connection in connections %}
+            {% if connection.provider_id == project.provider_id %}
+              <div role="menuitem" aria-disabled="true"><span class="icon-[lucide--check] text-primary" aria-hidden="true"></span>{{ connection.provider }}<span class="text-muted-foreground ms-auto text-xs">active</span></div>
+            {% else %}
+              <button role="menuitem" type="submit" form="activate-{{ connection.pk }}"><span class="size-4" aria-hidden="true"></span>{{ connection.provider }}{% if connection.key_state != "saved" %}<span class="text-muted-foreground ms-auto text-xs">no key</span>{% elif connection.missing_models %}<span class="ms-auto text-xs text-amber-600 dark:text-amber-400">missing models</span>{% endif %}</button>
+            {% endif %}
+          {% empty %}
+            <a role="menuitem" href="?tab=providers">Add a provider first</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    <form method="post"
+          action="{% url 'dashboard:project_issue_key' project.pk %}"{% if project.virtual_key_prefix %} data-confirm-title="Issue a new virtual key?" data-confirm="The current key stops working right away." data-confirm-warning="Apps using the current key are refused until they have the new one." data-confirm-action="Issue new key" data-confirm-pending="Issuing…"{% endif %}>
+      {% csrf_token %}
+      <button type="submit"
+              class="btn"
+              data-variant="outline"
+              data-size="sm"
+              data-pending="Issuing…"><span class="icon-[lucide--key-round]" aria-hidden="true"></span>{% if project.virtual_key_prefix %}Issue new key{% else %}Issue key{% endif %}</button>
+    </form>
+    <div id="project-menu" class="dropdown-menu">
+      <button type="button"
+              id="project-menu-trigger"
+              aria-haspopup="menu"
+              aria-controls="project-menu-items"
+              aria-expanded="false"
+              class="btn"
+              data-variant="ghost"
+              data-size="icon-sm"
+              aria-label="More actions">
+        <span class="icon-[lucide--ellipsis]" aria-hidden="true"></span>
+      </button>
+      <div id="project-menu-popover"
+           data-popover
+           aria-hidden="true"
+           data-align="end"
+           class="min-w-64">
+        <div role="menu"
+             id="project-menu-items"
+             aria-labelledby="project-menu-trigger">
+          {% if project.disabled_at %}
+            <button role="menuitem"
+                    type="submit"
+                    form="enable-form"><span class="icon-[lucide--circle-play]"
+                                             aria-hidden="true"></span>Enable</button>
+          {% else %}
+            <button role="menuitem"
+                    type="submit"
+                    form="disable-form"><span class="icon-[lucide--ban]"
+                                              aria-hidden="true"></span>Disable</button>
+          {% endif %}
+          {% if can_delete %}
+            <hr role="separator">
+            {% if delete_blockers %}
+              <div role="menuitem"
+                   aria-disabled="true"
+                   aria-describedby="delete-blocker"><span class="icon-[lucide--trash-2]"
+                                                           aria-hidden="true"></span>Delete</div>
+              <p class="text-muted-foreground max-w-64 px-2 pb-1.5 text-xs"
+                 id="delete-blocker">{{ delete_blockers|join:" " }}</p>
+            {% else %}
+              <a role="menuitem"
+                 href="{% url 'dashboard:project_delete' project.pk %}"
+                 class="text-destructive"
+                 data-confirm-title="Delete {{ project.name }}?"
+                 data-confirm="The project and its providers are removed. You can't undo this."{% if connections %} data-confirm-type="{{ project.name }}"{% endif %}
+                 data-confirm-action="Delete project"
+                 data-confirm-pending="Deleting…"><span class="icon-[lucide--trash-2]" aria-hidden="true"></span>Delete</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% if project.disabled_at %}
+      <form method="post"
+            action="{% url 'dashboard:project_enable' project.pk %}"
+            id="enable-form"
+            hidden>
+        {% csrf_token %}
+      </form>
+    {% else %}
+      <form method="post"
+            action="{% url 'dashboard:project_disable' project.pk %}"
+            id="disable-form"
+            hidden
+            data-confirm-title="Disable {{ project.name }}?"
+            data-confirm="New calls are refused right away. Answers already on their way still finish. You can enable it again at any time."
+            data-confirm-action="Disable project"
+            data-confirm-pending="Disabling…">
+        {% csrf_token %}
+      </form>
+    {% endif %}
+  </div>
+{% endif %}

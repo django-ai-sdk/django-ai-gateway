@@ -1,0 +1,72 @@
+{% load humanize gateway_format %}
+<section class="card gap-0 py-0" aria-labelledby="usage-heading">
+  <header class="flex flex-wrap items-baseline justify-between gap-2 border-b py-4">
+    <div>
+      <h2 id="usage-heading" class="font-medium">Usage</h2>
+      <p class="text-muted-foreground text-sm">Today and this month (UTC).</p>
+    </div>
+    <a href="{{ stats.usage_url }}"
+       class="text-primary text-sm underline-offset-4 hover:underline">All usage for {{ project.name }} →</a>
+  </header>
+  <dl class="stat-grid">
+    <div class="stat">
+      <dt>Tokens today</dt>
+      <dd class="tabular-nums" title="{{ stats.tokens_today|intcomma }} tokens">
+        {{ stats.tokens_today|compact }}
+      </dd>
+      {% if stats.day_limit %}
+        {% include "gateway/includes/limit_meter.html" with limit=stats.day_limit label="of the daily limit" %}
+      {% endif %}
+    </div>
+    <div class="stat">
+      <dt>Tokens this month</dt>
+      <dd class="tabular-nums"
+          title="{{ stats.tokens_this_month|intcomma }} tokens">
+        {{ stats.tokens_this_month|compact }}
+      </dd>
+      {% if stats.month_limit %}
+        {% include "gateway/includes/limit_meter.html" with limit=stats.month_limit label="of the monthly limit" %}
+      {% endif %}
+    </div>
+    <div class="stat">
+      <dt>Calls today</dt>
+      <dd class="tabular-nums">
+        {{ stats.calls_today|intcomma }}
+      </dd>
+      <p class="{% if stats.errors_today %}text-destructive{% else %}text-muted-foreground{% endif %} text-xs">{{ stats.errors_today|intcomma }} failed ({{ stats.error_percent }}%)</p>
+    </div>
+    <div class="stat">
+      <dt>Response time today</dt>
+      <dd class="tabular-nums"
+          title="{% if stats.p50 is not None %}{{ stats.p50|intcomma }} ms{% endif %}">{{ stats.p50|duration }}</dd>
+      <p class="text-muted-foreground text-xs">typical{% if stats.p95 is not None %} · 95% within {{ stats.p95|duration }}{% endif %}</p>
+    </div>
+  </dl>
+  <div class="grid gap-6 border-t px-6 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+    <div>
+      <h3 class="mb-2 text-sm font-medium">Top models this month</h3>
+      {% if stats.top_models %}
+        <table class="w-full text-sm">
+          <thead class="sr-only">
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Tokens</th>
+              <th scope="col">Calls</th>
+            </tr>
+          </thead>
+          <tbody>{% for row in stats.top_models %}<tr><td class="truncate py-1 font-mono text-xs" translate="no">{{ row.model }}</td><td class="py-1 text-right tabular-nums">{{ row.tokens|intcomma }}</td><td class="text-muted-foreground py-1 ps-3 text-right text-xs tabular-nums">{{ row.calls|intcomma }} call{{ row.calls|pluralize }}</td></tr>{% endfor %}</tbody>
+        </table>
+      {% else %}<p class="text-muted-foreground text-sm">No calls this month.</p>{% endif %}
+    </div>
+    <figure>
+      <figcaption class="mb-2 text-sm font-medium">Tokens per day, last 14 days</figcaption>
+      <ol class="usage-chart" aria-label="Tokens per day">
+        {% for bar in stats.chart %}<li title="{{ bar.day|date:'M j' }}: {{ bar.tokens|intcomma }} tokens"><span class="sr-only">{{ bar.day|date:"M j" }}: {{ bar.tokens|intcomma }} tokens</span><span class="usage-bar"
+                                                                                                                                                                                                        style="height: {{ bar.percent }}%"
+                                                                                                                                                                                                        aria-hidden="true"></span></li>{% endfor %}
+      </ol>
+      <div class="text-muted-foreground mt-1 flex justify-between text-xs"
+           aria-hidden="true"><span>{{ stats.chart.0.day|date:"M j" }}</span><span>Today</span></div>
+    </figure>
+  </div>
+</section>

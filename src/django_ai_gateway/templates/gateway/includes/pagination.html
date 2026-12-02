@@ -1,0 +1,17 @@
+<nav class="text-muted-foreground flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm"
+     aria-label="Pagination">
+  <span class="tabular-nums">{{ count }} {% if count == 1 %}{{ noun }}{% else %}{{ plural }}{% endif %}</span>
+  {% if page_obj.has_other_pages %}
+    <ul class="flex flex-wrap items-center gap-1">
+      {% if page_obj.has_previous %}<li><a class="btn"
+                                           data-variant="ghost"
+                                           data-size="sm"
+                                           href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"><span class="icon-[lucide--chevron-left]" aria-hidden="true"></span>Previous</a></li>{% endif %}
+      <li class="px-2 tabular-nums">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</li>
+      {% if page_obj.has_next %}<li><a class="btn"
+                                       data-variant="ghost"
+                                       data-size="sm"
+                                       href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Next<span class="icon-[lucide--chevron-right]" aria-hidden="true"></span></a></li>{% endif %}
+    </ul>
+  {% endif %}
+</nav>

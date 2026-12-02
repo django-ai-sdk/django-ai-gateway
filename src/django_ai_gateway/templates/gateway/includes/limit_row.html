@@ -1,0 +1,15 @@
+<div class="limit-row">
+  <label class="limit-switch">{{ switch }}</label>
+  <div class="min-w-0">
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+      <span>At most</span>
+      <div class="input-group" data-width="narrow">{{ field }}</div>
+      <span>{{ unit }}</span>
+    </div>
+    {% if field.errors %}<p class="text-destructive mt-1.5 text-sm"
+                            id="{{ field.auto_id }}_error">{{ field.errors|join:" " }}</p>{% endif %}
+    {% if meter %}
+      {% include "gateway/includes/limit_meter.html" with limit=meter label=meter_label %}
+    {% endif %}
+  </div>
+</div>

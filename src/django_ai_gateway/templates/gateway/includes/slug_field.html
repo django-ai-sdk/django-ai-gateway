@@ -1,0 +1,9 @@
+{% if "slug" in form.fields %}
+  {% include "gateway/includes/field.html" with field=form.slug %}
+{% else %}
+  <div class="grid gap-2 py-4">
+    <span class="text-sm font-medium">Slug</span>
+    <p class="text-muted-foreground -mt-1 text-xs">Can't be changed.</p>
+    <p class="font-mono text-sm" translate="no">{{ slug }}</p>
+  </div>
+{% endif %}

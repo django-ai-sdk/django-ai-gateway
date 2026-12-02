@@ -1,0 +1,46 @@
+<div class="tabs" id="connect-{{ tabs_id }}">
+  <nav role="tablist"
+       aria-orientation="horizontal"
+       aria-label="How to call the gateway">
+    <button type="button"
+            role="tab"
+            id="connect-{{ tabs_id }}-tab-1"
+            aria-controls="connect-{{ tabs_id }}-panel-1"
+            aria-selected="true"
+            tabindex="0">django-ai-sdk</button>
+    <button type="button"
+            role="tab"
+            id="connect-{{ tabs_id }}-tab-2"
+            aria-controls="connect-{{ tabs_id }}-panel-2"
+            aria-selected="false"
+            tabindex="-1">OpenAI SDK</button>
+    <button type="button"
+            role="tab"
+            id="connect-{{ tabs_id }}-tab-3"
+            aria-controls="connect-{{ tabs_id }}-panel-3"
+            aria-selected="false"
+            tabindex="-1">Anthropic SDK</button>
+    <button type="button"
+            role="tab"
+            id="connect-{{ tabs_id }}-tab-4"
+            aria-controls="connect-{{ tabs_id }}-panel-4"
+            aria-selected="false"
+            tabindex="-1">curl</button>
+  </nav>
+  {% for snippet in snippets %}
+    <div role="tabpanel"
+         id="connect-{{ tabs_id }}-panel-{{ forloop.counter }}"
+         aria-labelledby="connect-{{ tabs_id }}-tab-{{ forloop.counter }}"
+         tabindex="-1"{% if not forloop.first %} hidden{% endif %}>
+      <p class="text-muted-foreground mb-2 text-sm">{{ snippet.hint }}</p>
+      <div class="snippet">
+        <pre translate="no" id="connect-{{ tabs_id }}-code-{{ forloop.counter }}">{{ snippet.code }}</pre>
+        <button type="button"
+                class="btn"
+                data-variant="outline"
+                data-size="sm"
+                data-copy="#connect-{{ tabs_id }}-code-{{ forloop.counter }}"><span class="icon-[lucide--copy]" aria-hidden="true"></span>Copy</button>
+      </div>
+    </div>
+  {% endfor %}
+</div>

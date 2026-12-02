@@ -1,0 +1,47 @@
+{% extends "gateway/base.html" %}
+{% load humanize %}
+{% block title %}Providers ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li aria-current="page">Providers</li>{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Providers</h1>
+  <p class="text-muted-foreground mt-1 text-sm">
+    {% include "gateway/includes/description.html" with name="Provider" %}
+  </p>
+{% endblock %}
+{% block actions %}{% if user.is_superuser %}<a href="{% url 'dashboard:provider_add' %}" class="btn"><span class="icon-[lucide--plus]" aria-hidden="true"></span>Add provider</a>{% endif %}{% endblock %}
+{% block content %}
+  <div class="card gap-0 overflow-hidden py-0">
+    {% if object_list %}
+      <div class="table-container">
+        <table id="provider-list" class="table">
+          <thead>
+            <tr>
+              <th scope="col">Provider</th>
+              <th scope="col">API styles</th>
+              <th scope="col" class="numeric">Model names</th>
+              <th scope="col">Projects</th>
+              <th scope="col" class="numeric">Calls, 24 hours</th>
+              <th scope="col" class="numeric">Failed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for provider in object_list %}
+              <tr>
+                <th scope="row"><a href="{% url 'dashboard:provider' provider.pk %}">{{ provider.name }}</a><span class="text-muted-foreground block font-mono text-xs font-normal"
+                                                                                                                  translate="no">{{ provider.slug }}</span></th>
+                <td><span class="flex flex-wrap gap-1">{% for endpoint in provider.endpoints.all %}<span class="badge" data-variant="outline">{{ endpoint.get_schema_display }}</span>{% empty %}<span class="text-muted-foreground text-sm">No address yet</span>{% endfor %}</span></td>
+                <td class="numeric">{{ provider.alias_count }}</td>
+                <td class="text-sm">{% if provider.connected_count %}{{ provider.active_count }} active · {{ provider.connected_count }} added{% else %}<span class="text-muted-foreground">Not used</span>{% endif %}</td>
+                <td class="numeric">{{ provider.calls_24h|intcomma }}</td>
+                <td class="numeric{% if provider.failed_percent_24h %} text-destructive{% endif %}">{% if provider.failed_percent_24h is None %}<span class="text-muted-foreground">–</span>{% else %}{{ provider.failed_percent_24h }}%{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      {% include "gateway/includes/empty.html" with name="Provider" title="No providers yet" %}
+    {% endif %}
+    {% include "gateway/includes/pagination.html" with count=object_list|length noun="provider" plural="providers" %}
+  </div>
+{% endblock %}

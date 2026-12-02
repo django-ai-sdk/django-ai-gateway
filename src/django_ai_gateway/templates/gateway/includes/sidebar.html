@@ -1,0 +1,95 @@
+{% url 'dashboard:overview' as overview_url %}{% url 'dashboard:projects' as projects_url %}{% url 'dashboard:providers' as providers_url %}{% url 'dashboard:usage' as usage_url %}
+<aside id="sidebar"
+       class="sidebar"
+       data-side="left"
+       {% if request.COOKIES.sidebar == "closed" %}aria-hidden="true" data-initial-open="false" inert{% else %}aria-hidden="false"{% endif %}>
+  <nav aria-label="Sidebar">
+    <header class="flex-row items-center justify-between">
+      {% include "gateway/includes/brand.html" %}
+      <button type="button"
+              class="btn"
+              data-variant="ghost"
+              data-size="icon-sm"
+              data-sidebar-toggle
+              data-keep-mobile-sidebar-open
+              aria-controls="sidebar"
+              aria-expanded="true"
+              aria-label="Hide navigation">
+        <span class="icon-[lucide--panel-left-close] size-4" aria-hidden="true"></span>
+      </button>
+    </header>
+    <section class="scrollbar scrollbar-thin">
+      <div role="group">
+        <ul>
+          <li><a href="{{ overview_url }}"{% if request.path == overview_url %} aria-current="page"{% endif %}><span class="icon-[lucide--layout-dashboard] size-4 shrink-0"
+                                                                                                                     aria-hidden="true"></span><span>Overview</span></a></li>
+        </ul>
+      </div>
+      <div role="group" aria-labelledby="nav-gateway">
+        <h3 id="nav-gateway">Gateway</h3>
+        <ul>
+          {% if perms.gateway.view_project or perms.gateway.change_project %}
+            <li><a href="{{ projects_url }}"{% if projects_url in request.path %} aria-current="page"{% endif %}>{% include "gateway/includes/icon.html" with name="Project" %}<span>Projects</span></a></li>
+          {% endif %}
+          {% if perms.gateway.view_provider or perms.gateway.change_provider %}
+            <li><a href="{{ providers_url }}"{% if providers_url in request.path %} aria-current="page"{% endif %}>{% include "gateway/includes/icon.html" with name="Provider" %}<span>Providers</span></a></li>
+          {% endif %}
+          {% if perms.gateway.view_usage or perms.gateway.change_usage %}
+            <li><a href="{{ usage_url }}"{% if usage_url in request.path %} aria-current="page"{% endif %}>{% include "gateway/includes/icon.html" with name="Usage" %}<span>Usage</span></a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </section>
+    <footer>
+      <div id="account-menu"
+           class="dropdown-menu w-full"
+           data-keep-mobile-sidebar-open>
+        <button type="button"
+                id="account-menu-trigger"
+                aria-haspopup="menu"
+                aria-controls="account-menu-items"
+                aria-expanded="false"
+                class="btn h-auto w-full justify-start gap-2 px-2 py-1.5 text-start"
+                data-variant="ghost">
+          <span class="bg-primary/15 text-primary flex size-8 shrink-0 items-center justify-center rounded-lg text-xs font-semibold uppercase"
+                aria-hidden="true">{{ user.get_username|slice:":2" }}</span>
+          <span class="grid min-w-0 flex-1 leading-tight">
+            <span class="truncate text-sm font-medium">{% firstof user.get_short_name user.get_username %}</span>
+            <span class="text-muted-foreground truncate text-xs font-normal">{% if user.is_superuser %}Superuser{% elif user.is_staff %}Staff{% else %}Member{% endif %}</span>
+          </span>
+          <span class="icon-[lucide--chevrons-up-down] text-muted-foreground size-4 shrink-0"
+                aria-hidden="true"></span>
+        </button>
+        <div id="account-menu-popover"
+             data-popover
+             aria-hidden="true"
+             data-side="top"
+             data-align="start"
+             class="min-w-56">
+          <div role="menu"
+               id="account-menu-items"
+               aria-labelledby="account-menu-trigger">
+            {% url 'mfa_index' as mfa_url %}
+            {% if mfa_url %}
+              <a role="menuitem"
+                 href="{{ mfa_url }}"><span class="icon-[lucide--fingerprint]"
+                                            aria-hidden="true"></span>Passkeys and 2FA</a>
+              <hr role="separator">
+            {% endif %}
+            <button role="menuitem"
+                    type="submit"
+                    form="logout-form"><span class="icon-[lucide--log-out]"
+                                             aria-hidden="true"></span>Log out</button>
+          </div>
+        </div>
+      </div>
+      {% url 'account_logout' as logout_url %}
+      {% if not logout_url %}
+        {% url 'logout' as logout_url %}
+      {% endif %}
+      <form id="logout-form" method="post" action="{{ logout_url }}" hidden>
+        {% csrf_token %}
+      </form>
+    </footer>
+  </nav>
+</aside>

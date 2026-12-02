@@ -1,0 +1,12 @@
+{% extends "gateway/base.html" %}
+{% block title %}{% if invalid %}Error: {% endif %}Add project · {% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li><a href="{% url 'dashboard:projects' %}">Projects</a></li><li aria-current="page">Add project</li>{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Add project</h1>
+  <p class="text-muted-foreground mt-1 text-sm">One project per customer or app.</p>
+{% endblock %}
+{% block content %}
+  <section class="card max-w-xl gap-0 px-6 py-4">
+    {% include "gateway/includes/new_project_form.html" %}
+  </section>
+{% endblock %}

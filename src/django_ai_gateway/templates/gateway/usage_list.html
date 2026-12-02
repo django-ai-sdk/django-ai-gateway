@@ -1,0 +1,181 @@
+{% extends "gateway/base.html" %}
+{% load humanize gateway_format %}
+{% block title %}Usage ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li aria-current="page">Usage</li>{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Usage</h1>
+  <p class="text-muted-foreground mt-1 text-sm">{% include "gateway/includes/description.html" with name="Usage" %}</p>
+{% endblock %}
+{% block content %}
+  <div class="card gap-0 overflow-visible py-0">
+    <div class="flex flex-wrap items-center gap-2 border-b p-3">
+      <nav class="button-group" aria-label="Time range">
+        {% for choice in ranges %}<a href="{{ choice.url }}"
+                                     class="btn"
+                                     data-variant="{% if choice.selected %}secondary{% else %}outline{% endif %}"
+                                     data-size="sm"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}
+      </nav>
+      <search class="flex flex-wrap items-center gap-2" aria-label="Filter">
+        {% for filter in filters %}
+          <details class="filter-menu relative" data-filter="{{ filter.name }}">
+            <summary class="btn list-none [&::-webkit-details-marker]:hidden"
+                     data-variant="outline"
+                     data-size="sm">
+              <span class="icon-[lucide--list-filter]" aria-hidden="true"></span>
+              <span>{{ filter.title }}</span>
+              {% if filter.selected %}<span class="bg-border h-4 w-px" aria-hidden="true"></span><span class="badge max-w-40 truncate" data-variant="secondary">{{ filter.selected }}</span>{% endif %}
+              <span class="icon-[lucide--chevron-down] text-muted-foreground"
+                    aria-hidden="true"></span>
+            </summary>
+            <div class="bg-popover text-popover-foreground absolute left-0 z-30 mt-1 max-h-80 min-w-48 overflow-y-auto rounded-md border p-1 shadow-md">
+              <ul>
+                {% for choice in filter.choices %}
+                  <li><a href="{{ choice.url }}"
+                         class="hover:bg-accent hover:text-accent-foreground flex items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-sm"{% if choice.selected %} aria-current="true"{% endif %}><span>{{ choice.label }}</span>{% if choice.selected %}<span class="icon-[lucide--check] size-4" aria-hidden="true"></span>{% endif %}</a></li>
+                {% endfor %}
+              </ul>
+            </div>
+          </details>
+        {% endfor %}
+        {% if model %}<a href="{{ model_clear_url }}"
+                         class="badge"
+                         data-variant="secondary"
+                         aria-label="Remove the model filter {{ model }}"><span class="font-mono" translate="no">{{ model }}</span><span class="icon-[lucide--x] size-3" aria-hidden="true"></span></a>{% endif %}
+        {% if filtered %}<a href="{{ clear_url }}"
+                            class="btn"
+                            data-variant="ghost"
+                            data-size="sm"><span class="icon-[lucide--x]" aria-hidden="true"></span>Clear all filters</a>{% endif %}
+      </search>
+    </div>
+    {% if totals.calls %}
+      <dl class="usage-totals">
+        <div>
+          <dt>Calls</dt>
+          <dd>
+            {{ totals.calls|intcomma }}
+          </dd>
+        </div>
+        <div>
+          <dt>Tokens in</dt>
+          <dd title="{{ totals.input_tokens|intcomma }}">
+            {{ totals.input_tokens|compact }}
+          </dd>
+        </div>
+        <div>
+          <dt>Tokens out</dt>
+          <dd title="{{ totals.output_tokens|intcomma }}">
+            {{ totals.output_tokens|compact }}
+          </dd>
+        </div>
+        <div><dt>Failed</dt><dd{% if totals.failed %} class="text-destructive"{% endif %}>{{ totals.failed|intcomma }} <span class="text-muted-foreground text-xs font-normal">({{ totals.failed_percent }}%)</span></dd></div>
+        {% if totals.p95 is not None %}
+          <div>
+            <dt>95% answered within</dt>
+            <dd>
+              {{ totals.p95|duration }}
+            </dd>
+          </div>
+        {% endif %}
+      </dl>
+    {% endif %}
+    {% if object_list %}
+      <div class="table-container">
+        <table id="usage-list" class="table usage-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">Details</span></th>
+              <th scope="col">Time <span class="text-muted-foreground font-normal">(UTC)</span></th>{% if not one_project %}<th scope="col">Project</th>{% endif %}<th scope="col">Provider</th><th scope="col">Model</th>
+              <th scope="col" class="numeric">Tokens</th>
+              <th scope="col" class="numeric">Duration</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in object_list %}
+              <tr class="{% if row.status_code >= 500 %}row-failed{% elif row.status_code >= 400 %}row-refused{% endif %}">
+                <td>
+                  <button type="button"
+                          class="btn"
+                          data-variant="ghost"
+                          data-size="icon-sm"
+                          aria-expanded="false"
+                          aria-controls="call-{{ row.pk }}"
+                          aria-label="Details of this call"
+                          data-toggle-row>
+                    <span class="icon-[lucide--chevron-right] size-4" aria-hidden="true"></span>
+                  </button>
+                </td>
+                <td class="tabular-nums"
+                    title="{{ row.started_at|date:'j M Y, H:i:s' }} UTC">{% if row.started_at|date:"Y-m-d" == today|date:"Y-m-d" %}{{ row.started_at|date:"H:i:s" }}{% else %}{{ row.started_at|date:"j M H:i" }}{% endif %}</td>
+                {% if not one_project %}<td><a href="?{{ page_query }}{% if page_query %}&amp;{% endif %}project={{ row.project_id }}"
+                                               class="underline-offset-4 hover:underline">{{ row.project.name }}</a></td>{% endif %}
+                <td>{{ row.provider }}</td>
+                <td><span class="font-mono text-xs" translate="no">{{ row.model }}</span>{% if row.provider_model != row.model %}<span class="text-muted-foreground block font-mono text-xs" translate="no">{{ row.provider_model }}</span>{% endif %}</td>
+                <td class="numeric">{% if row.input_tokens is None and row.output_tokens is None %}<span class="text-muted-foreground">–</span>{% else %}{{ row.input_tokens|default_if_none:"–"|intcomma }} <span class="text-muted-foreground text-xs">in</span> · {{ row.output_tokens|default_if_none:"–"|intcomma }} <span class="text-muted-foreground text-xs">out</span>{% endif %}</td>
+                <td class="numeric">{{ row.duration_ms|duration }}</td>
+                <td>{% if row.status_code >= 500 %}<span class="badge" data-variant="destructive">{{ row.status_code }}</span>{% elif row.status_code >= 400 %}<span class="badge badge-warning">{{ row.status_code }}</span>{% else %}<span class="text-muted-foreground tabular-nums">{{ row.status_code }}</span>{% endif %}</td>
+              </tr>
+              <tr id="call-{{ row.pk }}" class="call-detail" hidden>
+                <td></td>
+                <td colspan="7">
+                  <dl class="detail-list py-2 sm:grid-cols-4">
+                    <div>
+                      <dt>Started</dt>
+                      <dd>
+                        {{ row.started_at|date:"j M Y, H:i:s" }} UTC
+                      </dd>
+                    </div>
+                    <div><dt>Project</dt><dd><a href="{% url 'dashboard:project' row.project_id %}"
+                                                class="underline-offset-4 hover:underline">{{ row.project.name }}</a></dd></div>
+                    <div>
+                      <dt>Model asked</dt>
+                      <dd class="font-mono text-xs" translate="no">
+                        {{ row.model }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Model at {{ row.provider }}</dt>
+                      <dd class="font-mono text-xs" translate="no">
+                        {{ row.provider_model }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Result</dt>
+                      <dd>
+                        {{ row.status_code }} {{ row.status_code|status_text }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Tokens</dt>
+                      <dd>
+                        {{ row.input_tokens|default_if_none:"–"|intcomma }} in · {{ row.output_tokens|default_if_none:"–"|intcomma }} out
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Duration</dt>
+                      <dd>
+                        {{ row.duration_ms|intcomma }} ms
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>More</dt>
+                      <dd>
+                        <a href="?model={{ row.model|urlencode }}"
+                           class="text-primary underline-offset-4 hover:underline">Calls for this model</a>
+                      </dd>
+                    </div>
+                  </dl>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% elif filtered %}
+      {% include "gateway/includes/empty.html" with name="Usage" title="No matching usage" %}
+    {% else %}
+      {% include "gateway/includes/empty.html" with name="Usage" title="No usage yet" clear_url=None %}
+    {% endif %}
+    {% include "gateway/includes/pagination.html" with count=paginator.count noun="call" plural="calls" %}
+  </div>
+{% endblock %}

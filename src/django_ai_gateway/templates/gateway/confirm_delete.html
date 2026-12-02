@@ -1,0 +1,35 @@
+{% extends "gateway/base.html" %}
+{% block title %}Delete {{ object }} ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li><a href="{{ list_url }}">{{ kind|capfirst }}s</a></li><li><a href="{{ object_url }}">{{ object }}</a></li><li aria-current="page">Delete</li>{% endblock %}
+{% block heading %}<h1 class="text-2xl font-semibold tracking-tight">Delete {{ kind }}</h1>{% endblock %}
+{% block content %}
+  <div class="card max-w-2xl">
+    {% if blockers %}
+      <header>
+        <h2>{{ object }} cannot be deleted</h2>
+        <p>It still has history or connections that need to stay.</p>
+      </header>
+      <section>
+        <ul class="ms-5 list-disc space-y-1 text-sm">{% for blocker in blockers %}<li>{{ blocker }}</li>{% endfor %}</ul>
+      </section>
+      <footer class="flex gap-2">
+        <a href="{{ object_url }}" class="btn" data-variant="outline">Back to {{ object }}</a>
+      </footer>
+    {% else %}
+      <header>
+        <h2>Delete {{ object }}?</h2>
+        <p>{% if kind == "project" %}Its providers and their API keys are removed too, and its virtual key stops working right away.{% else %}Its addresses and model names are removed too.{% endif %} You can't undo this.</p>
+      </header>
+      <footer>
+        <form method="post" class="flex gap-2">
+          {% csrf_token %}
+          <button type="submit"
+                  class="btn"
+                  data-variant="destructive"
+                  data-pending="Deleting…"><span class="icon-[lucide--trash-2]" aria-hidden="true"></span>Yes, delete</button>
+          <a href="{{ object_url }}" class="btn" data-variant="outline">No, take me back</a>
+        </form>
+      </footer>
+    {% endif %}
+  </div>
+{% endblock %}

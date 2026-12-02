@@ -1,0 +1,12 @@
+<dialog id="new-project-sheet"
+        class="drawer"
+        data-side="right"
+        aria-labelledby="new-project-title">
+  <div class="bg-background w-full max-w-md overflow-y-auto border-s p-6 shadow-lg">
+    <header class="mb-2">
+      <h2 id="new-project-title" class="text-lg font-semibold">Add project</h2>
+      <p class="text-muted-foreground text-sm">One project per customer or app.</p>
+    </header>
+    {% include "gateway/includes/new_project_form.html" with in_sheet=True %}
+  </div>
+</dialog>

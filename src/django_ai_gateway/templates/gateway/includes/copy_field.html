@@ -1,0 +1,16 @@
+<div class="input-group copy-field">
+  <input type="text"
+         class="input font-mono"
+         id="{{ copy_id }}"
+         value="{{ value }}"
+         readonly
+         translate="no"
+         aria-label="{{ label }}"
+         data-copy-source>
+  <button type="button"
+          class="btn"
+          data-variant="ghost"
+          data-size="sm"
+          data-align="end"
+          data-copy="#{{ copy_id }}"><span class="icon-[lucide--copy]" aria-hidden="true"></span>Copy</button>
+</div>
