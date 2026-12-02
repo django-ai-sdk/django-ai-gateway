@@ -118,7 +118,7 @@ Use your own `GATEWAY_PUBLIC_URL` in place of `https://inference.gateway.test`. 
 The gateway is a Django app, `django_ai_gateway`. To host it, make a Django project that installs the package, as [`demo/`](demo/) does:
 
 ```sh
-pip install django-ai-gateway   # 0.0.1 is a placeholder; install from a checkout until the first release
+pip install django-ai-gateway
 ```
 
 Copy `demo/settings.py`, `demo/urls.py` and `demo/asgi.py` as a starting point. They add `django_ai_gateway` to `INSTALLED_APPS` next to allauth, allauth MFA and axes (`demo/auth.py` holds the sign-in rules), set every `GATEWAY_*` setting, and include the dashboard with `include("django_ai_gateway.urls")`. The app's tables start with `gateway_`.
