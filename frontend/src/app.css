@@ -4,6 +4,7 @@
 
 @source '../../src/django_ai_gateway/templates';
 @source '../../src/django_ai_gateway/forms.py';
+@source '../../demo/templates';
 
 @layer components {
   .table {
