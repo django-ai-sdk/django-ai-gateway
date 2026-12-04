@@ -214,8 +214,6 @@ docs/                    the documentation, built with dokk
 
 `just hooks` installs [prek](https://github.com/j178/prek), which runs the hooks in `.pre-commit-config.yaml` on each commit: gitleaks on the staged changes, djLint on the templates, ruff check and format, and ty.
 
-Plans and design notes are in [plans/index.html](plans/index.html).
-
 ## Is it any good?
 
 [Yes.](http://news.ycombinator.com/item?id=3067434)
