@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from django.urls import path
 
-from django_ai_gateway.views import overview, projects, providers, usage
+from django_ai_gateway.views import audit, overview, projects, providers, usage
 
 app_name = "dashboard"
 
@@ -38,4 +38,5 @@ urlpatterns = [
         "providers/<int:pk>/delete/", providers.ProviderDeleteView.as_view(), name="provider_delete"
     ),
     path("usage/", usage.UsageListView.as_view(), name="usage"),
+    path("audit/", audit.AuditListView.as_view(), name="audit"),
 ]

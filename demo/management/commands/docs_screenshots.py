@@ -12,8 +12,9 @@ from django.contrib.auth.models import User
 from django.contrib.staticfiles import finders
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
+from django.db.models import Q
 from django.test import Client, override_settings
-from django_ai_gateway.models import Project, Provider
+from django_ai_gateway.models import AuditEvent, AuditSource, Project, Provider
 
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 NO_MOTION = (
@@ -68,9 +69,11 @@ class Command(BaseCommand):
             "overview": ("/?range=7d", 1340),
             "project-overview": (f"/projects/{support.pk}/", 1080),
             "project-providers": (f"/projects/{support.pk}/?tab=providers", 760),
+            "project-models": (f"/projects/{support.pk}/?tab=models", 900),
             "project-limits": (f"/projects/{support.pk}/?tab=limits", 820),
             "provider": (f"/providers/{sovereign.pk}/", 1180),
             "usage": ("/usage/", 1000),
+            "audit": ("/audit/", 760),
         }
         static_root = Path(finders.find("gateway/css/app.css") or "").parents[2]
         rendered = {}
@@ -86,6 +89,7 @@ class Command(BaseCommand):
             user = User.objects.create_superuser("docs", "", None)
             client = Client()
             client.force_login(user)
+            AuditEvent.objects.filter(Q(source=AuditSource.COMMAND) | Q(actor=user)).delete()
             for name, (url, height) in pages.items():
                 response = client.get(url)
                 if response.status_code != 200:

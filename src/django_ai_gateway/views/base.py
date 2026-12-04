@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING, Any
 
 from django.contrib import messages
@@ -12,11 +11,15 @@ from django.db.models import Count, ProtectedError, Q, Sum
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
-from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
+from django_ai_gateway.audit import record_event
+from django_ai_gateway.models import AuditSource
+
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from django.contrib.auth.base_user import AbstractBaseUser
     from django.contrib.auth.models import AnonymousUser
     from django.db.models import Model, QuerySet
@@ -25,9 +28,6 @@ if TYPE_CHECKING:
     from django_ai_gateway.models import Project, Provider, Usage
 
     User = AbstractBaseUser | AnonymousUser
-
-
-audit = logging.getLogger("gateway.audit")
 
 
 def is_staff(user: User) -> bool:
@@ -52,14 +52,14 @@ def can_view(user: User, model: type[Model]) -> bool:
     return has_model_perm(user, "view", model) or has_model_perm(user, "change", model)
 
 
-def log_audit(request: HttpRequest, action: str, target: Project | Provider) -> None:
-    audit.info(
-        "user=%s action=%s %s=%s at=%s",
-        request.user.get_username(),
-        action,
-        target._meta.model_name,
-        target.slug,
-        timezone.now().isoformat(timespec="seconds"),
+def log_audit(
+    request: HttpRequest,
+    action: str,
+    target: Project | Provider,
+    changes: Mapping[str, list[Any]] | None = None,
+) -> None:
+    record_event(
+        action, source=AuditSource.DASHBOARD, request=request, target=target, changes=changes
     )
 
 
@@ -135,11 +135,13 @@ class DeleteView(DashboardMixin, TemplateView):
 
     def post(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         obj = self.get_object()
+        pk = obj.pk
         try:
             obj.delete()
         except ProtectedError:
             messages.error(request, f"{obj} is still in use, so it can't be deleted.")
             return redirect(f"dashboard:{self.detail_name}", pk=obj.pk)
+        obj.pk = pk
         log_audit(request, "delete", obj)
         messages.success(request, f"Deleted {obj}.")
         return redirect(f"dashboard:{self.list_name}")

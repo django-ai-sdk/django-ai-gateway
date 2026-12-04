@@ -7,6 +7,7 @@ from django.db import transaction
 from django.db.models import TextField, Value
 from django.db.models.functions import Cast
 
+from django_ai_gateway.audit import record_command
 from django_ai_gateway.fields import UNREADABLE, get_fernet
 from django_ai_gateway.models import ProjectProvider
 
@@ -44,4 +45,5 @@ class Command(BaseCommand):
                     api_key=Value(new_ciphertext, output_field=TextField())
                 )
                 rotated += 1
+        record_command("rotate_keys", changes={"provider keys re-encrypted": [None, rotated]})
         self.stdout.write(f"Re-encrypted {rotated} provider keys.")

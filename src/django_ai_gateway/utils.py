@@ -2,9 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import orjson
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 def hash_token(token: str) -> str:
@@ -41,3 +44,16 @@ def get_nested(data: dict[str, Any], *keys: str) -> Any:
 
 def get_first_dict(*values: Any) -> dict[str, Any] | None:
     return next((value for value in values if isinstance(value, dict)), None)
+
+
+def apply_merge_patch(target: object, patch: Mapping[str, object]) -> dict[str, object]:
+    """JSON Merge Patch, RFC 7386: objects merge, null removes a field."""
+    result = dict(target) if isinstance(target, dict) else {}
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        elif isinstance(value, dict):
+            result[key] = apply_merge_patch(result.get(key), value)
+        else:
+            result[key] = value
+    return result

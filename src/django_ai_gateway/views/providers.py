@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.functional import cached_property
 from django.views.generic import ListView, TemplateView
 
+from django_ai_gateway.audit import get_changes
 from django_ai_gateway.forms import (
     AliasFormSet,
     EndpointFormSet,
@@ -28,6 +29,21 @@ from django_ai_gateway.views.base import (
 if TYPE_CHECKING:
     from django.db.models import QuerySet
     from django.http import HttpRequest, HttpResponse, QueryDict
+
+
+def get_provider_state(provider: Provider) -> dict[str, Any]:
+    state: dict[str, Any] = {"name": provider.name}
+    for endpoint in provider.endpoints.all():
+        state[f"endpoint {endpoint.get_schema_display()}"] = (
+            f"{endpoint.base_url} ({endpoint.get_auth_scheme_display()})"
+        )
+    for alias in provider.aliases.all():
+        state[f"alias {alias.name}"] = (
+            {"model": alias.provider_model, "parameters": alias.parameters}
+            if alias.parameters
+            else alias.provider_model
+        )
+    return state
 
 
 class ProviderListView(DashboardMixin, ListView):
@@ -122,12 +138,22 @@ class ProviderEditView(DashboardMixin, TemplateView):
                     invalid=True, formsets=[forms["endpoints"], forms["aliases"]], **forms
                 )
             )
+        before = (
+            get_provider_state(Provider.objects.get(pk=self.provider.pk))
+            if self.provider.pk
+            else {}
+        )
         with transaction.atomic():
             provider = forms["form"].save()
             for name in ("endpoints", "aliases"):
                 forms[name].instance = provider
                 forms[name].save()
-        log_audit(request, "save", provider)
+        log_audit(
+            request,
+            "create" if not before else "change",
+            provider,
+            get_changes(before, get_provider_state(provider)),
+        )
         messages.success(request, f"Saved {provider.name}.")
         if "_continue" in request.POST:
             return redirect("dashboard:provider", pk=provider.pk)

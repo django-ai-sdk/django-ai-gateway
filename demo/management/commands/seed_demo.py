@@ -10,12 +10,15 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 from django.db import transaction
 from django.utils import timezone
+from django_ai_gateway.audit import record_command
 from django_ai_gateway.models import (
     Alias,
+    AuditEvent,
     AuthScheme,
     DailyUsage,
     Endpoint,
     Project,
+    ProjectParameters,
     ProjectProvider,
     Provider,
     Schema,
@@ -151,6 +154,52 @@ PROJECTS = (
         disabled=True,
     ),
 )
+ALIAS_PARAMETERS = {
+    ("sovereign", "sure-l"): {"temperature": 0.6, "max_tokens": 8192},
+    ("openai", "sure-m"): {"reasoning_effort": "medium"},
+    ("closedrouter", "sure-l"): {"reasoning": {"effort": "medium"}},
+    ("ollama", "sure-m"): {"think": False},
+}
+PROJECT_PARAMETERS = {
+    ("grachtbank", "closedrouter", "sure-l"): {"reasoning": {"effort": "low", "exclude": True}},
+    ("molenwijk-transport", "sovereign", "sure-xs"): {"temperature": 0.1},
+}
+HISTORY = (
+    (
+        9,
+        "anne",
+        "DASHBOARD",
+        "limits",
+        "zorggroep-duinzicht",
+        {},
+    ),
+    (6, "anne", "DASHBOARD", "disable", "tulpenhuis", {"disabled": [False, True]}),
+    (
+        4,
+        "pieter",
+        "DASHBOARD",
+        "activate",
+        "molenwijk-transport",
+        {"active provider": ["OpenAI", "SovereignProvider"]},
+    ),
+    (
+        2,
+        "pieter",
+        "DASHBOARD",
+        "parameters",
+        "grachtbank",
+        {"sure-l at ClosedRouter": [None, {"reasoning": {"effort": "low", "exclude": True}}]},
+    ),
+    (1, "jan", "SIGN_IN", "login_failed", "", {}),
+    (
+        0,
+        "anne",
+        "DASHBOARD",
+        "issue_virtual_key",
+        "fietslab",
+        {"virtual key": [None, "vk_3f9a21c0_…"]},
+    ),
+)
 NEW_CUSTOMER = ("fietslab", "Fietslab")
 BUSIEST = "molenwijk-transport"
 NEAR_MONTHLY_LIMIT = "zorggroep-duinzicht"
@@ -178,11 +227,25 @@ class Command(BaseCommand):
             keys = create_projects(providers, random_source)
         for slug, token in keys.items():
             self.stdout.write(f"{slug}: {token}")
-        self.stdout.write(self.style.SUCCESS(f"Seeded {Usage.objects.count()} calls."))
+        calls = Usage.objects.count()
+        record_command(
+            "seed_demo",
+            changes={"reset": [None, options["reset"]], "calls": [None, calls]},
+        )
+        self.stdout.write(self.style.SUCCESS(f"Seeded {calls} calls."))
 
 
 def delete_gateway_data() -> None:
-    for model in (DailyUsage, Usage, ProjectProvider, Project, Alias, Endpoint, Provider):
+    for model in (
+        DailyUsage,
+        Usage,
+        ProjectParameters,
+        ProjectProvider,
+        Project,
+        Alias,
+        Endpoint,
+        Provider,
+    ):
         model.objects.all().delete()
 
 
@@ -197,7 +260,12 @@ def create_providers() -> dict[str, tuple[Provider, ProviderSeed]]:
             auth_scheme=seed.auth_scheme,
         )
         Alias.objects.bulk_create(
-            Alias(provider=provider, name=name, provider_model=model)
+            Alias(
+                provider=provider,
+                name=name,
+                provider_model=model,
+                parameters=ALIAS_PARAMETERS.get((seed.slug, name), {}),
+            )
             for name, model in seed.aliases.items()
         )
         providers[seed.slug] = (provider, seed)
@@ -226,9 +294,34 @@ def create_projects(
         if seed.disabled:
             project.disable()
     set_limits(now)
+    for (project_slug, provider_slug, alias_name), parameters in PROJECT_PARAMETERS.items():
+        ProjectParameters.objects.create(
+            project=Project.objects.get(slug=project_slug),
+            alias=Alias.objects.get(provider__slug=provider_slug, name=alias_name),
+            parameters=parameters,
+        )
     new_slug, new_name = NEW_CUSTOMER
     Project.objects.create(slug=new_slug, name=new_name)
+    create_history(now)
     return keys
+
+
+def create_history(now: datetime) -> None:
+    for days_ago, actor, source, action, slug, changes in HISTORY:
+        project = Project.objects.get(slug=slug) if slug else None
+        if action == "limits" and project is not None:
+            changes = {"tokens a month": [None, project.max_tokens_per_month]}
+        AuditEvent.objects.create(
+            created_at=now - timedelta(days=days_ago, hours=3, minutes=days_ago * 7),
+            actor_name=actor,
+            source=source,
+            action=action,
+            target_type="project" if project else "",
+            target_id=project.pk if project else None,
+            target_name=project.name if project else "",
+            changes=changes,
+            ip_address="192.0.2.10",
+        )
 
 
 def generate_calls(

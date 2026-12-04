@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import secrets
 from datetime import UTC, date
 from typing import TYPE_CHECKING
@@ -17,6 +18,22 @@ if TYPE_CHECKING:
     from django.db.models.fields.related_descriptors import ManyRelatedManager, RelatedManager
 
 VIRTUAL_KEY_PREFIX_LENGTH = 8
+
+
+PROTECTED_PARAMETERS = frozenset({"model", "stream"})
+MAX_PARAMETERS_BYTES = 8192
+
+
+def validate_parameters(value: object) -> None:
+    if not isinstance(value, dict):
+        raise ValidationError('Use a JSON object, for example {"temperature": 0.2}.')
+    protected = sorted(PROTECTED_PARAMETERS & value.keys())
+    if protected:
+        raise ValidationError(
+            "The gateway sets %(fields)s itself.", params={"fields": ", ".join(protected)}
+        )
+    if len(json.dumps(value)) > MAX_PARAMETERS_BYTES:
+        raise ValidationError("Keep parameters under 8 KB.")
 
 
 def validate_provider_url(url: str) -> None:
@@ -93,7 +110,16 @@ class Alias(models.Model):
     provider_model = models.CharField(
         max_length=200, help_text='What this provider gets, e.g. "openai/gpt-oss-120b:nitro".'
     )
+    parameters = models.JSONField(
+        default=dict,
+        blank=True,
+        validators=[validate_parameters],
+        help_text="Fields added to every call to this model. Set null to remove a field.",
+    )
     updated_at = models.DateTimeField(auto_now=True)
+
+    if TYPE_CHECKING:
+        project_parameters: RelatedManager[ProjectParameters]
 
     class Meta:
         verbose_name_plural = "aliases"
@@ -152,6 +178,7 @@ class Project(models.Model):
 
     if TYPE_CHECKING:
         project_providers: RelatedManager[ProjectProvider]
+        model_parameters: RelatedManager[ProjectParameters]
         usage: RelatedManager[Usage]
         daily_usage: RelatedManager[DailyUsage]
 
@@ -221,6 +248,22 @@ class ProjectProvider(models.Model):
 
     def __str__(self) -> str:
         return f"{self.project.slug} @ {self.provider.slug}"
+
+
+class ProjectParameters(models.Model):
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="model_parameters")
+    alias = models.ForeignKey(Alias, on_delete=models.CASCADE, related_name="project_parameters")
+    parameters = models.JSONField(default=dict, blank=True, validators=[validate_parameters])
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = "project parameters"
+        constraints = [
+            models.UniqueConstraint(fields=["project", "alias"], name="unique_project_parameters"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.project.slug} {self.alias}"
 
 
 class Usage(models.Model):
@@ -306,3 +349,40 @@ class DailyUsage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.project_id} {self.model} {self.day}"
+
+
+class AuditSource(models.TextChoices):
+    DASHBOARD = "DASHBOARD", "Dashboard"
+    SIGN_IN = "SIGN_IN", "Sign-in"
+    COMMAND = "COMMAND", "Command line"
+
+
+class AuditEvent(models.Model):
+    created_at = models.DateTimeField(default=timezone.now)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+    )
+    actor_name = models.CharField(
+        max_length=150, blank=True, help_text="Kept when the user is deleted."
+    )
+    source = models.CharField(max_length=16, choices=AuditSource.choices)
+    action = models.CharField(max_length=50)
+    target_type = models.CharField(max_length=50, blank=True)
+    target_id = models.PositiveBigIntegerField(null=True, blank=True)
+    target_name = models.CharField(max_length=200, blank=True)
+    changes = models.JSONField(default=dict, blank=True, help_text="Field: [before, after].")
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at", "-pk"]
+        indexes = [
+            models.Index(fields=["-created_at"], name="audit_created"),
+            models.Index(fields=["target_type", "target_id"], name="audit_target"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.actor_name} {self.action} {self.target_name}".strip()

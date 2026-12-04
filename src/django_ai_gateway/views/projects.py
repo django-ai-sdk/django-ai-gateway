@@ -21,12 +21,14 @@ from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import ListView, TemplateView
 
+from django_ai_gateway.audit import get_changes
 from django_ai_gateway.forms import (
     ACTIVE_PROVIDER_NOT_CONNECTED,
     ConnectProviderForm,
     NewProjectForm,
     ProjectLimitsForm,
     ProjectNameForm,
+    ProjectParametersForm,
     ReplaceKeyForm,
 )
 from django_ai_gateway.models import Alias, DailyUsage, Project, ProjectProvider, Provider, Usage
@@ -119,7 +121,12 @@ class ProjectAddView(DashboardMixin, TemplateView):
             return self.render_to_response(self.get_context_data(form=form, invalid=True))
         with transaction.atomic():
             project = form.save()
-        log_audit(request, "create", project)
+        log_audit(
+            request,
+            "create",
+            project,
+            {"name": [None, project.name], "active provider": [None, str(project.provider)]},
+        )
         return issue_key_response(request, project)
 
 
@@ -133,7 +140,13 @@ class ConnectionRow:
 
 
 CONNECTION_SECTIONS = {"key", "disconnect"}
-PROJECT_TABS = ("overview", "providers", "limits", "settings")
+LIMIT_LABELS = {
+    "max_tokens_per_month": "tokens a month",
+    "max_tokens_per_day": "tokens a day",
+    "max_requests_per_minute": "requests a minute",
+    "max_open_streams": "streaming at once",
+}
+PROJECT_TABS = ("overview", "providers", "models", "limits", "settings")
 RECENT_MODELS_DAYS = 7
 
 
@@ -165,6 +178,7 @@ class ProjectDetailView(DashboardMixin, TemplateView):
     section_permissions = {
         "name": ("change", Project),
         "limits": ("change", Project),
+        "parameters": ("change", Project),
         "active": ("change", Project),
         "connect": ("add", ProjectProvider),
         "key": ("change", ProjectProvider),
@@ -222,6 +236,7 @@ class ProjectDetailView(DashboardMixin, TemplateView):
         has_calls = "setup" not in setup_context or setup_context["setup"]["first_call"]
         kwargs.setdefault("name_form", ProjectNameForm(instance=project))
         kwargs.setdefault("limits_form", ProjectLimitsForm(instance=project))
+        kwargs.setdefault("parameters_form", ProjectParametersForm(project=project))
         kwargs.setdefault("connect_form", ConnectProviderForm(project=project))
         kwargs.setdefault("key_form", ReplaceKeyForm())
         return super().get_context_data(
@@ -264,8 +279,8 @@ class ProjectDetailView(DashboardMixin, TemplateView):
         form = ProjectNameForm(request.POST, instance=Project.objects.get(pk=project.pk))
         if not form.is_valid():
             return self.show_errors("settings", name_form=form, open_section="name")
-        form.save()
-        log_audit(request, "rename", project)
+        renamed = form.save()
+        log_audit(request, "rename", project, {"name": [project.name, renamed.name]})
         messages.success(request, "Saved the name.")
         return self.go_to("settings")
 
@@ -273,10 +288,27 @@ class ProjectDetailView(DashboardMixin, TemplateView):
         form = ProjectLimitsForm(request.POST, instance=Project.objects.get(pk=project.pk))
         if not form.is_valid():
             return self.show_errors("limits", limits_form=form, open_section="limits")
-        form.save()
-        log_audit(request, "limits", project)
+        saved = form.save()
+        log_audit(
+            request,
+            "limits",
+            project,
+            get_changes(
+                {label: getattr(project, name) for name, label in LIMIT_LABELS.items()},
+                {label: getattr(saved, name) for name, label in LIMIT_LABELS.items()},
+            ),
+        )
         messages.success(request, "Saved the limits. They apply within a second.")
         return self.go_to("limits")
+
+    def post_parameters(self, request: HttpRequest, project: Project) -> HttpResponse:
+        form = ProjectParametersForm(request.POST, project=project)
+        if not form.is_valid():
+            return self.show_errors("models", parameters_form=form)
+        if changes := form.save():
+            log_audit(request, "parameters", project, changes)
+        messages.success(request, "Saved the model parameters. They apply within a second.")
+        return self.go_to("models")
 
     def post_connect(self, request: HttpRequest, project: Project) -> HttpResponse:
         form = ConnectProviderForm(request.POST, project=project)
@@ -284,7 +316,7 @@ class ProjectDetailView(DashboardMixin, TemplateView):
             return self.show_errors("providers", connect_form=form, open_dialog="connect-dialog")
         with transaction.atomic():
             connection = form.save()
-        log_audit(request, f"connect:{connection.provider.slug}", project)
+        log_audit(request, "connect", project, {"provider": [None, str(connection.provider)]})
         made_active = " and made it active" if form.cleaned_data["make_active"] else ""
         messages.success(request, f"Added {connection.provider}{made_active}.")
         return self.go_to("providers")
@@ -298,7 +330,9 @@ class ProjectDetailView(DashboardMixin, TemplateView):
             )
         connection.api_key = form.cleaned_data["api_key"]
         connection.save(update_fields=["api_key", "updated_at"])
-        log_audit(request, f"replace_key:{connection.provider.slug}", project)
+        log_audit(
+            request, "replace_key", project, {f"key for {connection.provider}": [None, "replaced"]}
+        )
         messages.success(request, f"Replaced the API key for {connection.provider}.")
         return self.go_to("providers")
 
@@ -310,7 +344,9 @@ class ProjectDetailView(DashboardMixin, TemplateView):
             )
         else:
             connection.delete()
-            log_audit(request, f"disconnect:{connection.provider.slug}", project)
+            log_audit(
+                request, "disconnect", project, {"provider": [str(connection.provider), None]}
+            )
             messages.success(request, f"Removed {connection.provider}.")
         return self.go_to("providers")
 
@@ -327,7 +363,17 @@ class ProjectDetailView(DashboardMixin, TemplateView):
         if previous != connection.provider:
             project.provider = connection.provider
             project.save(update_fields=["provider", "updated_at"])
-            log_audit(request, f"activate:{connection.provider.slug}", project)
+            log_audit(
+                request,
+                "activate",
+                project,
+                {
+                    "active provider": [
+                        str(previous) if previous else None,
+                        str(connection.provider),
+                    ]
+                },
+            )
             messages.success(
                 request,
                 f"{connection.provider} is now the active provider.",
@@ -424,8 +470,19 @@ def get_usage_stats(project: Project, now: datetime) -> dict[str, Any]:
 
 def issue_key_response(request: HttpRequest, project: Project) -> HttpResponse:
     replaced = bool(project.virtual_key_prefix)
+    previous = project.virtual_key_prefix
     token = project.issue_virtual_key()
-    log_audit(request, "issue_virtual_key", project)
+    log_audit(
+        request,
+        "issue_virtual_key",
+        project,
+        {
+            "virtual key": [
+                f"vk_{previous}_…" if previous else None,
+                f"vk_{project.virtual_key_prefix}_…",
+            ]
+        },
+    )
     context = {
         "project": project,
         "token": token,
@@ -458,7 +515,7 @@ class DisableProjectView(ProjectActionView):
         project = self.get_project()
         if project.disabled_at is None:
             project.disable()
-            log_audit(request, "disable", project)
+            log_audit(request, "disable", project, {"disabled": [False, True]})
             messages.success(request, f"Disabled {project.name}. New calls are refused.")
         return redirect("dashboard:project", pk=project.pk)
 
@@ -468,7 +525,7 @@ class EnableProjectView(ProjectActionView):
         project = self.get_project()
         if project.disabled_at is not None:
             project.enable()
-            log_audit(request, "enable", project)
+            log_audit(request, "enable", project, {"disabled": [True, False]})
             messages.success(request, f"Enabled {project.name}. Calls work again.")
         return redirect("dashboard:project", pk=project.pk)
 

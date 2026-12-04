@@ -1,4 +1,4 @@
-{% url 'dashboard:overview' as overview_url %}{% url 'dashboard:projects' as projects_url %}{% url 'dashboard:providers' as providers_url %}{% url 'dashboard:usage' as usage_url %}
+{% url 'dashboard:overview' as overview_url %}{% url 'dashboard:projects' as projects_url %}{% url 'dashboard:providers' as providers_url %}{% url 'dashboard:usage' as usage_url %}{% url 'dashboard:audit' as audit_url %}
 <aside id="sidebar"
        class="sidebar"
        data-side="left"
@@ -36,6 +36,9 @@
           {% endif %}
           {% if perms.gateway.view_usage or perms.gateway.change_usage %}
             <li><a href="{{ usage_url }}"{% if usage_url in request.path %} aria-current="page"{% endif %}>{% include "gateway/includes/icon.html" with name="Usage" %}<span>Usage</span></a></li>
+          {% endif %}
+          {% if perms.gateway.view_auditevent or perms.gateway.change_auditevent %}
+            <li><a href="{{ audit_url }}"{% if audit_url in request.path %} aria-current="page"{% endif %}><span class="icon-[lucide--scroll-text] size-4 shrink-0" aria-hidden="true"></span><span>Audit log</span></a></li>
           {% endif %}
         </ul>
       </div>

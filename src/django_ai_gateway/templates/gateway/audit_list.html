@@ -1,0 +1,80 @@
+{% extends "gateway/base.html" %}
+{% load gateway_format %}
+{% block title %}Audit log ·{% endblock %}
+{% block breadcrumbs %}<li><a href="{% url 'dashboard:overview' %}">Overview</a></li><li aria-current="page">Audit log</li>{% endblock %}
+{% block heading %}
+  <h1 class="text-2xl font-semibold tracking-tight">Audit log</h1>
+  <p class="text-muted-foreground mt-1 text-sm">Who changed what, and when.</p>
+{% endblock %}
+{% block content %}
+  <div class="card gap-0 py-0">
+    <div class="flex flex-wrap items-center gap-2 border-b p-3">
+      <nav class="button-group" aria-label="Source">
+        {% for choice in sources %}<a href="{{ choice.url }}"
+                                      class="btn"
+                                      data-variant="{% if choice.selected %}secondary{% else %}outline{% endif %}"
+                                      data-size="sm"{% if choice.selected %} aria-current="true"{% endif %}>{{ choice.label }}</a>{% endfor %}
+      </nav>
+      <search class="ml-auto">
+        <form method="get" class="flex items-center gap-2">
+          {% if request.GET.source %}<input type="hidden" name="source" value="{{ request.GET.source }}">{% endif %}
+          <label for="audit-search" class="sr-only">Search</label>
+          <input id="audit-search"
+                 type="search"
+                 name="q"
+                 value="{{ search }}"
+                 placeholder="Who, what or which project…"
+                 class="input h-8 w-64">
+        </form>
+      </search>
+    </div>
+    {% if object_list %}
+      <div class="table-container">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">When (UTC)</th>
+              <th scope="col">Who</th>
+              <th scope="col">What</th>
+              <th scope="col">Changes</th>
+              <th scope="col">From</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in object_list %}
+              <tr>
+                <td class="tabular-nums"
+                    title="{{ event.created_at|date:'j M Y, H:i:s' }} UTC">{{ event.created_at|date:"j M, H:i:s" }}</td>
+                <td>
+                  {{ event.actor_name|default:"–" }}
+                  <span class="text-muted-foreground block text-xs">{{ event.get_source_display }}</span>
+                </td>
+                <td>
+                  {{ event.action|audit_action }}
+                  {% if event.target_name %}
+                    <span class="text-muted-foreground block text-xs">{{ event.target_type|capfirst }} {{ event.target_name }}</span>
+                  {% endif %}
+                </td>
+                <td class="text-xs whitespace-normal">
+                  {% for field, pair in event.changes.items %}
+                    <div class="break-words">
+                      <span class="text-muted-foreground">{{ field }}:</span>
+                      {% if pair.0 is not None %}<span class="font-mono line-through decoration-1 opacity-60">{{ pair.0|audit_value }}</span> →{% endif %}
+                      <span class="font-mono">{{ pair.1|audit_value }}</span>
+                    </div>
+                  {% empty %}
+                    <span class="text-muted-foreground">–</span>
+                  {% endfor %}
+                </td>
+                <td class="text-muted-foreground font-mono text-xs">{{ event.ip_address|default:"–" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted-foreground px-6 py-10 text-center text-sm">Nothing here yet.</p>
+    {% endif %}
+    {% include "gateway/includes/pagination.html" with count=paginator.count noun="event" plural="events" %}
+  </div>
+{% endblock %}

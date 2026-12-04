@@ -36,11 +36,31 @@ An alias maps a model name that apps send to the name this provider uses. For ex
 
 The gateway replaces the `model` field of the JSON body when the name has an alias on the active provider. Any other name goes to the provider unchanged. The usage record keeps both names: the one the app sent and the one the provider got.
 
+### Model parameters
+
+Model parameters are JSON fields the gateway adds to every call for a model, such as a reasoning setting or a temperature. They belong to the alias, because the right fields depend on the provider's model:
+
+| Model behind the alias            | Turns reasoning down or off                          |
+| --------------------------------- | ---------------------------------------------------- |
+| Qwen3 on vLLM                     | `{"chat_template_kwargs": {"enable_thinking": false}}` |
+| gpt-oss on vLLM or OpenAI         | `{"reasoning_effort": "low"}`                        |
+| A router such as OpenRouter       | `{"reasoning": {"effort": "low", "exclude": true}}`  |
+| Ollama                            | `{"think": false}`                                   |
+
+Set them in two places:
+
+- On the provider page, next to each alias. They apply to every project.
+- On a project's **Models** tab, for one alias of one of its providers. They apply to that project only and come after the provider's.
+
+The gateway's value always wins over what the app sends. Nested objects merge, so `chat_template_kwargs` keeps the app's other fields. A field set to `null` is removed from the call. This is JSON Merge Patch (RFC 7386). `model` and `stream` cannot be set, because the gateway manages them. When a project switches provider, the parameters of the new provider's alias apply within a second.
+
+![The Models tab of a project: each alias of its providers, the provider's parameters and the project's own](../screenshots/project-models.png)
+
 ## Projects and connections
 
 A project connects to a provider with the project's own API key for that provider. The key is encrypted in the database, and the dashboard never shows it again. Leave it empty for a provider that needs no key, such as a local Ollama. A project can connect to several providers, and one of them is active.
 
-The project page has four tabs: **Overview**, **Providers**, **Limits** and **Settings**. Connections, their keys and the active provider are on **Providers**.
+The project page has five tabs: **Overview**, **Providers**, **Models**, **Limits** and **Settings**. Connections, their keys and the active provider are on **Providers**.
 
 ![The Providers tab of a project: two connected providers, one of them active](../screenshots/project-providers.png)
 

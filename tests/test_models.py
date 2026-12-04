@@ -70,10 +70,33 @@ class TestSnapshot:
         other_token = other.issue_virtual_key()
         assert build_snapshot().get_project(other_token) is None
 
-    def test_load_is_four_queries(self, acme, django_assert_num_queries):
+    def test_load_is_five_queries(self, acme, django_assert_num_queries):
         acme.issue_virtual_key()
-        with django_assert_num_queries(4):
+        with django_assert_num_queries(5):
             build_snapshot()
+
+    def test_parameters_follow_the_active_provider_and_project_wins(self, acme, openrouter, nebul):
+        from django_ai_gateway.models import ProjectParameters
+
+        token = acme.issue_virtual_key()
+        router_alias = openrouter.aliases.get()
+        router_alias.parameters = {"reasoning": {"effort": "high"}, "temperature": 0.2}
+        router_alias.save()
+        nebul_alias = nebul.aliases.get()
+        nebul_alias.parameters = {"chat_template_kwargs": {"enable_thinking": False}}
+        nebul_alias.save()
+        ProjectParameters.objects.create(project=acme, alias=router_alias, parameters={"reasoning": {"effort": "low"}})
+        view = build_snapshot().get_project(token)
+        assert view.get_parameters("pony-xs") == (
+            {"reasoning": {"effort": "high"}, "temperature": 0.2},
+            {"reasoning": {"effort": "low"}},
+        )
+        assert view.get_parameters("other") == ()
+        acme.provider = nebul
+        acme.save()
+        assert build_snapshot().get_project(token).get_parameters("pony-xs") == (
+            {"chat_template_kwargs": {"enable_thinking": False}},
+        )
 
     def test_fingerprint_sees_edits_and_deletes(self, acme, openrouter):
         before = get_config_fingerprint()
@@ -602,3 +625,31 @@ def test_provider_page_hides_projects_without_project_access(client, django_user
     client.force_login(user)
     page = client.get(f"/providers/{openrouter.pk}/").content.decode()
     assert "Acme" not in page
+
+
+class TestModelParametersPages:
+    def test_project_saves_and_clears_its_parameters(self, admin_client, acme, openrouter):
+        from django_ai_gateway.models import ProjectParameters
+
+        alias = openrouter.aliases.get()
+        url = f"/projects/{acme.pk}/parameters/"
+        page = admin_client.get(f"/projects/{acme.pk}/?tab=models").content.decode()
+        assert f'name="alias_{alias.pk}"' in page and "OpenRouter" in page
+        response = admin_client.post(url, {f"alias_{alias.pk}": '{"reasoning": {"effort": "low"}}'})
+        assert response.status_code == 302
+        assert ProjectParameters.objects.get(project=acme, alias=alias).parameters == {"reasoning": {"effort": "low"}}
+        admin_client.post(url, {f"alias_{alias.pk}": ""})
+        assert not ProjectParameters.objects.exists()
+
+    def test_project_parameters_reject_bad_json_and_protected_fields(self, admin_client, acme, openrouter):
+        alias = openrouter.aliases.get()
+        url = f"/projects/{acme.pk}/parameters/"
+        page = admin_client.post(url, {f"alias_{alias.pk}": "{nope"}).content.decode()
+        assert "Enter a valid JSON" in page
+        page = admin_client.post(url, {f"alias_{alias.pk}": '{"stream": false}'}).content.decode()
+        assert "The gateway sets stream itself." in page
+
+    def test_view_only_staff_cannot_save_parameters(self, view_only_staff, acme, openrouter):
+        alias = openrouter.aliases.get()
+        response = view_only_staff.post(f"/projects/{acme.pk}/parameters/", {f"alias_{alias.pk}": '{"a": 1}'})
+        assert response.status_code == 403

@@ -179,3 +179,41 @@ def test_gateway_command_needs_settings_module(monkeypatch, capsys):
         main([])
     assert exit_info.value.code == 2
     assert "DJANGO_SETTINGS_MODULE" in capsys.readouterr().err
+
+
+class TestModelParameters:
+    def test_merge_patch_merges_nested_and_removes_null(self):
+        from django_ai_gateway.utils import apply_merge_patch
+
+        body = {"temperature": 0.9, "chat_template_kwargs": {"foo": 1}, "top_p": 0.5}
+        patch = {"chat_template_kwargs": {"enable_thinking": False}, "top_p": None, "temperature": 0.2}
+        assert apply_merge_patch(body, patch) == {
+            "temperature": 0.2,
+            "chat_template_kwargs": {"foo": 1, "enable_thinking": False},
+        }
+        assert body["top_p"] == 0.5
+
+    def test_gateway_parameters_win_and_layers_apply_in_order(self):
+        import orjson
+
+        layers = ({"reasoning_effort": "high", "temperature": 0.2}, {"reasoning_effort": "low"})
+        body = b'{"model":"sure-m","reasoning_effort":"medium","stream":true}'
+        rewritten = get_rewritten_body(body, Schema.OPENAI, lambda m: "gpt-oss-120b", lambda m: layers)
+        data = orjson.loads(rewritten.body)
+        assert data["reasoning_effort"] == "low" and data["temperature"] == 0.2
+        assert data["model"] == "gpt-oss-120b" and data["stream"] is True
+        assert data["stream_options"] == {"include_usage": True}
+
+    def test_no_parameters_keeps_the_body(self):
+        body = b'{"model": "x",  "messages": []}'
+        assert get_rewritten_body(body, Schema.OPENAI, str, lambda m: ()).body == body
+
+    def test_parameters_cannot_set_model_or_stream(self):
+        from django.core.exceptions import ValidationError
+
+        from django_ai_gateway.models import validate_parameters
+
+        for bad in ({"model": "x"}, {"stream": False}, [1], "x"):
+            with pytest.raises(ValidationError):
+                validate_parameters(bad)
+        validate_parameters({"chat_template_kwargs": {"enable_thinking": False}})

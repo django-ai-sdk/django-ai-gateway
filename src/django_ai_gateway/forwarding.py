@@ -9,10 +9,10 @@ from multidict import CIMultiDict
 from yarl import URL
 
 from django_ai_gateway.models import AuthScheme, Schema
-from django_ai_gateway.utils import dump_json, parse_json
+from django_ai_gateway.utils import apply_merge_patch, dump_json, parse_json
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
     from multidict import CIMultiDictProxy
 
@@ -183,7 +183,10 @@ def build_provider_url(base_url: str, schema: str, path: str, raw_query: str) ->
 
 
 def get_rewritten_body(
-    body: bytes, schema: str, get_provider_model: Callable[[str], str]
+    body: bytes,
+    schema: str,
+    get_provider_model: Callable[[str], str],
+    get_parameters: Callable[[str], tuple[Mapping[str, object], ...]] = lambda model: (),
 ) -> RewrittenBody:
     data = parse_json(body) if body else None
     if not isinstance(data, dict):
@@ -192,6 +195,9 @@ def get_rewritten_body(
     model = requested if isinstance(requested, str) else ""
     provider_model = get_provider_model(model) if model else ""
     changed = provider_model != model
+    for patch in get_parameters(model) if model else ():
+        data = apply_merge_patch(data, patch)
+        changed = True
     if changed:
         data["model"] = provider_model
     if schema == Schema.OPENAI and data.get("stream") is True:

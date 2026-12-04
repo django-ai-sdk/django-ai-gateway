@@ -24,6 +24,7 @@
          class="mb-6">
       {% include "gateway/includes/tab.html" with name="overview" label="Overview" %}
       {% include "gateway/includes/tab.html" with name="providers" label="Providers" %}
+      {% include "gateway/includes/tab.html" with name="models" label="Models" %}
       {% include "gateway/includes/tab.html" with name="limits" label="Limits" %}
       {% include "gateway/includes/tab.html" with name="settings" label="Settings" %}
     </nav>
@@ -48,6 +49,13 @@
          tabindex="-1"
          class="grid gap-6"{% if tab != "providers" %} hidden{% endif %}>
       {% include "gateway/includes/project_connections.html" %}
+    </div>
+    <div role="tabpanel"
+         id="panel-models"
+         aria-labelledby="tab-models"
+         tabindex="-1"
+         class="grid gap-6"{% if tab != "models" %} hidden{% endif %}>
+      {% include "gateway/includes/project_models.html" %}
     </div>
     <div role="tabpanel"
          id="panel-limits"

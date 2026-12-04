@@ -44,7 +44,17 @@ The gateway does not store request or reply bodies. For each call it stores the 
 
 The proxy turns off aiohttp's access log, because a query string can hold a `?key=` token. Instead, the `gateway.calls` logger writes one line per call: the project slug, the method, the first 200 characters of the path, the API style, the provider, the status and the duration.
 
-The `gateway.audit` logger writes one line for each change in the dashboard: who did it, what, to which project or provider, and when. It logs creating, renaming and deleting a project, changing its limits, connecting and disconnecting a provider, replacing a provider key, switching the active provider, issuing a virtual key, disabling and enabling a project, and saving or deleting a provider.
+### Audit log
+
+The gateway stores an audit event for every change and every sign-in. Superusers, and users with the "view audit event" permission, see them on the **Audit log** page. Each event has the time, who, where it came from, the action, the project or provider, the fields before and after, and the IP address.
+
+- **Dashboard:** creating, renaming, disabling, enabling and deleting a project; changing its limits and model parameters; adding and removing a provider, replacing a provider key and switching the active provider; issuing a virtual key; creating, changing and deleting a provider.
+- **Sign-in:** signing in and out, failed sign-ins with the username only, and, in `demo/`, lockouts and passkeys or authenticator apps added or removed.
+- **Command line:** `issue_virtual_key`, `rotate_keys` and `seed_demo`, with the operating system user.
+
+Provider keys and virtual keys never reach the audit log: a replaced key shows as "replaced", a virtual key by its prefix only. The `gateway.audit` logger also writes one line per event.
+
+![The Audit log page: who changed what, and when](../screenshots/audit.png)
 
 ## The dashboard
 

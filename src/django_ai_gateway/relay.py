@@ -105,7 +105,10 @@ async def relay(
     status = 500
     try:
         body = get_rewritten_body(
-            await read_body(request, client_timeout), schema, project.get_provider_model
+            await read_body(request, client_timeout),
+            schema,
+            project.get_provider_model,
+            project.get_parameters,
         )
         try:
             reply = await request.app[SESSION].request(

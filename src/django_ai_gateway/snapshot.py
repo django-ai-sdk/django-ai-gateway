@@ -11,7 +11,14 @@ from django.db import close_old_connections
 from django.db.models import Count, Max
 
 from django_ai_gateway.fields import UNREADABLE
-from django_ai_gateway.models import Alias, Endpoint, Project, ProjectProvider, Provider
+from django_ai_gateway.models import (
+    Alias,
+    Endpoint,
+    Project,
+    ProjectParameters,
+    ProjectProvider,
+    Provider,
+)
 from django_ai_gateway.utils import hash_token
 
 if TYPE_CHECKING:
@@ -19,7 +26,8 @@ if TYPE_CHECKING:
 
 log = logging.getLogger("gateway")
 
-CONFIG_MODELS = (Provider, Endpoint, Alias, Project, ProjectProvider)
+CONFIG_MODELS = (Provider, Endpoint, Alias, Project, ProjectProvider, ProjectParameters)
+NO_PARAMETERS: Mapping[str, tuple[Mapping[str, object], ...]] = MappingProxyType({})
 
 type Fingerprint = tuple[tuple[int, object], ...]
 
@@ -43,12 +51,16 @@ class ProjectView:
     max_tokens_per_day: int | None = None
     max_requests_per_minute: int | None = None
     max_open_streams: int | None = None
+    parameters: Mapping[str, tuple[Mapping[str, object], ...]] = NO_PARAMETERS
 
     def get_endpoint(self, schema: str) -> EndpointView | None:
         return self.endpoints.get(schema)
 
     def get_provider_model(self, model: str) -> str:
         return self.aliases.get(model, model)
+
+    def get_parameters(self, model: str) -> tuple[Mapping[str, object], ...]:
+        return self.parameters.get(model, ())
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,6 +92,14 @@ def build_snapshot() -> Snapshot:
             )
             continue
         provider = project.provider
+        own_parameters = {row.alias_id: row.parameters for row in project.model_parameters.all()}
+        parameters = {}
+        for alias in provider.aliases.all():
+            patches = tuple(
+                patch for patch in (alias.parameters, own_parameters.get(alias.pk)) if patch
+            )
+            if patches:
+                parameters[alias.name] = patches
         views[project.virtual_key_hash] = ProjectView(
             id=project.pk,
             slug=project.slug,
@@ -99,6 +119,7 @@ def build_snapshot() -> Snapshot:
             max_tokens_per_day=project.max_tokens_per_day,
             max_requests_per_minute=project.max_requests_per_minute,
             max_open_streams=project.max_open_streams,
+            parameters=MappingProxyType(parameters),
         )
     return Snapshot(MappingProxyType(views))
 
@@ -109,7 +130,12 @@ def _load_projects() -> list[Project]:
             disabled_at__isnull=True, virtual_key_hash__isnull=False, provider__isnull=False
         )
         .select_related("provider")
-        .prefetch_related("project_providers", "provider__endpoints", "provider__aliases")
+        .prefetch_related(
+            "project_providers",
+            "model_parameters",
+            "provider__endpoints",
+            "provider__aliases",
+        )
     )
 
 

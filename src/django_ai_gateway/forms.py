@@ -6,7 +6,16 @@ from django import forms
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 
-from django_ai_gateway.models import Alias, Endpoint, Project, ProjectProvider, Provider, Schema
+from django_ai_gateway.models import (
+    Alias,
+    Endpoint,
+    Project,
+    ProjectParameters,
+    ProjectProvider,
+    Provider,
+    Schema,
+    validate_parameters,
+)
 
 IDENTIFIER_FIELDS = {"slug", "name", "provider_model", "base_url"}
 CODE_ATTRS = {"spellcheck": "false", "autocapitalize": "off", "translate": "no"}
@@ -19,12 +28,34 @@ NO_PASSWORD_MANAGER = {
 }
 
 
+class ParametersField(forms.JSONField):
+    def __init__(self, **kwargs: Any) -> None:
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("validators", [validate_parameters])
+        kwargs.setdefault("widget", forms.Textarea(attrs={"rows": 1}))
+        super().__init__(**kwargs)
+
+    def to_python(self, value: Any) -> Any:
+        result = super().to_python(value)
+        return {} if result is None else result
+
+    def prepare_value(self, value: Any) -> Any:
+        if value is None or value == {}:
+            return ""
+        return super().prepare_value(value)
+
+
 def style_fields(form: forms.BaseForm) -> None:
     for name, field in form.fields.items():
         widget = field.widget
         if isinstance(widget, forms.RadioSelect):
             continue
-        css = "select" if isinstance(widget, forms.Select) else "input"
+        if isinstance(widget, forms.Select):
+            css = "select"
+        elif isinstance(widget, forms.Textarea):
+            css = "textarea"
+        else:
+            css = "input"
         if not getattr(form, "uses_password_manager", False):
             widget.attrs.update(NO_PASSWORD_MANAGER)
         if isinstance(field, forms.IntegerField):
@@ -34,6 +65,9 @@ def style_fields(form: forms.BaseForm) -> None:
             widget.attrs.update(CODE_ATTRS)
             widget.attrs["data-width"] = "narrow"
             css += " font-mono"
+        elif isinstance(field, ParametersField):
+            widget.attrs.update(CODE_ATTRS)
+            css += " field-sizing-content min-h-9 font-mono text-xs"
         elif name in IDENTIFIER_FIELDS and not isinstance(
             form, NewProjectForm | ProjectNameForm | ProviderForm
         ):
@@ -289,12 +323,62 @@ AliasFormSet = forms.inlineformset_factory(
     Provider,
     Alias,
     formset=StyledInlineFormSet,
-    fields=["name", "provider_model"],
-    labels={"name": "Name in your apps", "provider_model": "Model at this provider"},
+    fields=["name", "provider_model", "parameters"],
+    field_classes={"parameters": ParametersField},
+    labels={
+        "name": "Name in your apps",
+        "provider_model": "Model at this provider",
+        "parameters": "Model parameters",
+    },
     help_texts={
         "name": "For example sure-xs",
         "provider_model": "For example openai/gpt-oss-120b:nitro",
+        "parameters": "",
     },
     extra=0,
     can_delete=True,
 )
+
+
+class ProjectParametersForm(StyledFormMixin, forms.Form):
+    def __init__(self, *args: Any, project: Project, **kwargs: Any) -> None:
+        self.project = project
+        self.aliases = list(
+            Alias.objects.filter(provider__project_providers__project=project)
+            .select_related("provider")
+            .order_by("provider__name", "name")
+        )
+        self.saved = {row.alias_id: row.parameters for row in project.model_parameters.all()}
+        super().__init__(*args, **kwargs)
+        for alias in self.aliases:
+            self.fields[self.get_field_name(alias)] = ParametersField(
+                label=f"{alias.name} at {alias.provider}", initial=self.saved.get(alias.pk, {})
+            )
+        style_fields(self)
+
+    @staticmethod
+    def get_field_name(alias: Alias) -> str:
+        return f"alias_{alias.pk}"
+
+    def get_rows(self) -> list[tuple[Provider, list[tuple[Alias, forms.BoundField]]]]:
+        rows: dict[int, tuple[Provider, list[tuple[Alias, forms.BoundField]]]] = {}
+        for alias in self.aliases:
+            group = rows.setdefault(alias.provider_id, (alias.provider, []))
+            group[1].append((alias, self[self.get_field_name(alias)]))
+        return sorted(rows.values(), key=lambda row: row[0].pk != self.project.provider_id)
+
+    def save(self) -> dict[str, list[Any]]:
+        changes = {}
+        for alias in self.aliases:
+            value = self.cleaned_data[self.get_field_name(alias)]
+            before = self.saved.get(alias.pk, {})
+            if value == before:
+                continue
+            changes[f"{alias.name} at {alias.provider}"] = [before or None, value or None]
+            if value:
+                ProjectParameters.objects.update_or_create(
+                    project=self.project, alias=alias, defaults={"parameters": value}
+                )
+            else:
+                ProjectParameters.objects.filter(project=self.project, alias=alias).delete()
+        return changes

@@ -4,6 +4,7 @@ from typing import Any
 
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
+from django_ai_gateway.audit import record_command
 from django_ai_gateway.models import Project
 
 
@@ -18,4 +19,16 @@ class Command(BaseCommand):
             project = Project.objects.get(slug=options["project"])
         except Project.DoesNotExist:
             raise CommandError(f"No project {options['project']!r}.") from None
-        self.stdout.write(project.issue_virtual_key())
+        previous = project.virtual_key_prefix
+        token = project.issue_virtual_key()
+        record_command(
+            "issue_virtual_key",
+            project,
+            {
+                "virtual key": [
+                    f"vk_{previous}_…" if previous else None,
+                    f"vk_{project.virtual_key_prefix}_…",
+                ]
+            },
+        )
+        self.stdout.write(token)
