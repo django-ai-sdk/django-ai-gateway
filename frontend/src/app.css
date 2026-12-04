@@ -375,6 +375,6 @@ form[data-unsaved]:not([data-dirty]) [data-save-bar] {
   @apply bg-primary size-2 rounded-full content-[''];
 }
 
-.settings-section[open] > .limit-tiles {
+.settings-section[open] + .limit-tiles {
   display: none;
 }

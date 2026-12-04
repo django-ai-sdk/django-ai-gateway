@@ -4,10 +4,10 @@
        data-side="left"
        {% if request.COOKIES.sidebar == "closed" %}aria-hidden="true" data-initial-open="false" inert{% else %}aria-hidden="false"{% endif %}>
   <nav aria-label="Sidebar">
-    <header class="flex-row items-center justify-between">
+    <header class="h-14 flex-row items-center justify-between border-b py-0">
       {% include "gateway/includes/brand.html" %}
       <button type="button"
-              class="btn"
+              class="btn shrink-0"
               data-variant="ghost"
               data-size="icon-sm"
               data-sidebar-toggle

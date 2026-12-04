@@ -8,12 +8,6 @@
       </div>
       {% if can_edit %}<span class="btn settings-change" data-variant="outline" data-size="sm">Change</span>{% endif %}
     </summary>
-    <dl class="stat-grid limit-tiles border-t">
-      {% include "gateway/includes/limit_tile.html" with label="Tokens a month" value=project.max_tokens_per_month meter=stats.month_limit meter_label="used this month" %}
-      {% include "gateway/includes/limit_tile.html" with label="Tokens a day" value=project.max_tokens_per_day meter=stats.day_limit meter_label="used today" %}
-      {% include "gateway/includes/limit_tile.html" with label="Requests a minute" value=project.max_requests_per_minute %}
-      {% include "gateway/includes/limit_tile.html" with label="Streaming at once" value=project.max_open_streams %}
-    </dl>
     {% if can_edit %}
       <form method="post"
             action="{% url 'dashboard:project_section' project.pk 'limits' %}"
@@ -32,4 +26,10 @@
       </form>
     {% endif %}
   </details>
+  <dl class="stat-grid limit-tiles border-t">
+    {% include "gateway/includes/limit_tile.html" with label="Tokens a month" value=project.max_tokens_per_month meter=stats.month_limit meter_label="used this month" %}
+    {% include "gateway/includes/limit_tile.html" with label="Tokens a day" value=project.max_tokens_per_day meter=stats.day_limit meter_label="used today" %}
+    {% include "gateway/includes/limit_tile.html" with label="Requests a minute" value=project.max_requests_per_minute %}
+    {% include "gateway/includes/limit_tile.html" with label="Streaming at once" value=project.max_open_streams %}
+  </dl>
 </section>
