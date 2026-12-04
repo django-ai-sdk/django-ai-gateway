@@ -104,7 +104,7 @@
           </div>
         </section>
       {% else %}
-        <section class="card empty border-dashed p-10">
+        <section class="empty bg-card rounded-xl border p-10">
           <header>
             <figure class="bg-muted mb-3 flex size-10 items-center justify-center rounded-lg">
               <span class="icon-[lucide--activity] size-5" aria-hidden="true"></span>
@@ -123,7 +123,7 @@
     <p class="text-sm"><a href="{% url 'dashboard:projects' %}"
                           class="text-primary underline-offset-4 hover:underline">Go to projects →</a></p>
   {% else %}
-    <section class="empty rounded-xl border p-10">
+    <section class="empty bg-card rounded-xl border p-10">
       <header>
         <figure class="bg-muted mb-3 flex size-10 items-center justify-center rounded-lg">
           <span class="icon-[lucide--lock] size-5" aria-hidden="true"></span>

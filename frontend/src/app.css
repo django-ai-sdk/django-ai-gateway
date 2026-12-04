@@ -42,6 +42,14 @@
     @apply text-end tabular-nums;
   }
 
+  .card .table :is(th, td):first-child {
+    @apply ps-6;
+  }
+
+  .card .table :is(th, td):last-child {
+    @apply pe-6;
+  }
+
   .form-table {
     td {
       @apply py-2.5;
