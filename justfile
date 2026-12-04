@@ -84,3 +84,18 @@ docs-build:
 [doc("Serve the docs locally with live reload")]
 docs-serve:
     uv run --group docs dokk serve --root docs
+
+[doc("Fill the database with demo providers, projects and 30 days of calls")]
+seed *args:
+    uv run python demo/manage.py seed_demo {{args}}
+
+[doc("Dashboard screenshots for the docs, from demo data in a throwaway database (needs Chrome)")]
+screenshots:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    export DATABASE_URL="sqlite:///$tmp/docs.sqlite3"
+    uv run python demo/manage.py migrate -v0
+    uv run python demo/manage.py seed_demo > /dev/null
+    uv run python demo/manage.py docs_screenshots

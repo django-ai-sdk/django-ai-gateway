@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from http import HTTPStatus
+from urllib.parse import urlsplit
 
 from django import template
+from django.conf import settings
 
 register = template.Library()
 
@@ -34,3 +36,8 @@ def status_text(code: int) -> str:
         return HTTPStatus(code).phrase
     except ValueError:
         return ""
+
+
+@register.simple_tag
+def gateway_host() -> str:
+    return urlsplit(settings.GATEWAY_PUBLIC_URL).netloc

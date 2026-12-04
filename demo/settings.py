@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.humanize",
     "django_ai_gateway",
+    "demo",
     "allauth",
     "allauth.account",
     "allauth.mfa",

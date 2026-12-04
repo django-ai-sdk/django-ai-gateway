@@ -1,13 +1,18 @@
-{% load static %}
+{% load static gateway_format %}
 <a href="{% url 'dashboard:overview' %}"
-   class="flex items-center gap-2.5 {% if centered %}mb-6 justify-center{% elif not compact %}p-2{% endif %}">
+   class="flex min-w-0 items-center gap-2.5 {% if centered %}mb-6 justify-center{% elif not compact %}px-2{% endif %}">
   <img src="{% static 'gateway/img/pony.png' %}"
        alt=""
        class="{% if compact %}size-7{% else %}size-9{% endif %} shrink-0 [image-rendering:pixelated]"
        width="36"
        height="36">
-  <span class="flex flex-col leading-tight">
+  <span class="flex min-w-0 flex-col leading-tight">
     <span class="text-sm font-semibold">AI Gateway</span>
-    {% if not compact %}<span class="text-muted-foreground text-xs">Django AI SDK</span>{% endif %}
+    {% if not compact %}
+      {% gateway_host as host %}
+      <span class="text-muted-foreground truncate font-mono text-xs"
+            title="Apps send calls to {{ host }}"
+            translate="no">{{ host }}</span>
+    {% endif %}
   </span>
 </a>

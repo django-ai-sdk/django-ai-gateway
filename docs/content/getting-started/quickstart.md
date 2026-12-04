@@ -71,13 +71,23 @@ The `.test` names are reserved and never resolve on the public internet.
 
 Sign in on `/login/` with the superuser. The dashboard sends you to **Passkeys and 2FA** until the account has a passkey or an authenticator app. Add one there and save the ten recovery codes it creates. The [security page](../operations/security.md#signing-in) has the details.
 
+## Try it with demo data
+
+To look around before you connect a real provider, fill an empty database with demo data:
+
+```sh
+just seed
+```
+
+It adds four providers, five projects with limits and 30 days of calls, and prints each project's virtual key. The provider keys are made up, so calls through the proxy only work for the Ollama project, and only with a local Ollama. It refuses to run on a database that already has gateway data. `just seed --reset` deletes that data first.
+
 ## Add a provider
 
 A provider is one API you send calls to, such as OpenAI, Anthropic, OpenRouter or a local Ollama. Only a superuser can add one.
 
 1. Open **Providers** and add one with a name and a slug.
 2. Add an endpoint for each API style the provider speaks: OpenAI, Anthropic or Ollama. Enter the base URL exactly as the provider documents it, for example `https://openrouter.ai/api/v1`, and pick how it takes its key: `Authorization: Bearer` or `x-api-key`.
-3. Optionally, add model aliases. An alias maps the name an app sends, such as `pony-xs`, to the name this provider uses, such as `openai/gpt-oss-120b:nitro`.
+3. Optionally, add model aliases. An alias maps the name an app sends, such as `sure-xs`, to the name this provider uses, such as `openai/gpt-oss-120b:nitro`.
 
 [Providers and switching](../guides/providers.md) explains each field.
 
@@ -93,7 +103,7 @@ When you save, the dashboard shows the project's virtual key once, with code sni
 curl http://localhost:8080/v1/chat/completions \
   -H "Authorization: Bearer <virtual key>" \
   -H "Content-Type: application/json" \
-  -d '{"model": "pony-xs", "messages": [{"role": "user", "content": "Hello"}]}'
+  -d '{"model": "sure-xs", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
 Use a model name the provider knows, or one of its aliases. Use `https://inference.gateway.test` instead of `http://localhost:8080` behind portside. The call appears under **Usage** in the dashboard within a few seconds.

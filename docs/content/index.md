@@ -14,6 +14,8 @@ Django AI Gateway is a self-hosted LLM gateway, built in Django. It works with [
 We'd love to have you along for the ride, just keep your seatbelt on.
 :::
 
+![The dashboard overview: calls, tokens, failures and response time, tokens per project, the projects closest to a limit and recent failures](screenshots/overview.png)
+
 ## Getting started
 
 ::::cards

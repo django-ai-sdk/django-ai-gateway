@@ -292,7 +292,7 @@ AliasFormSet = forms.inlineformset_factory(
     fields=["name", "provider_model"],
     labels={"name": "Name in your apps", "provider_model": "Model at this provider"},
     help_texts={
-        "name": "For example pony-xs",
+        "name": "For example sure-xs",
         "provider_model": "For example openai/gpt-oss-120b:nitro",
     },
     extra=0,

@@ -10,6 +10,8 @@ A provider is one API the gateway sends calls to. A project connects to one or m
 
 Only a superuser can add, change or delete a provider. A provider has a name, a slug, endpoints and model aliases. Every project shares the provider's endpoints and aliases. The keys belong to the projects.
 
+![A provider page: its endpoint, its model aliases and the projects that use it](../screenshots/provider.png)
+
 ### Endpoints
 
 An endpoint is one API style that the provider speaks. A provider has at most one endpoint per style: OpenAI, Anthropic or Ollama. OpenRouter, for example, can have both an OpenAI endpoint and an Anthropic endpoint.
@@ -30,7 +32,7 @@ The auth scheme says how the provider takes its key: `Authorization: Bearer <key
 
 ### Model aliases
 
-An alias maps a model name that apps send to the name this provider uses. For example, `pony-xs` can map to `openai/gpt-oss-120b:nitro` on OpenRouter and to `gpt-oss:120b` on a local Ollama. An app that sends `pony-xs` then works on either provider without a change.
+An alias maps a model name that apps send to the name this provider uses. For example, `sure-xs` can map to `openai/gpt-oss-120b:nitro` on OpenRouter and to `gpt-oss:120b` on a local Ollama. An app that sends `sure-xs` then works on either provider without a change.
 
 The gateway replaces the `model` field of the JSON body when the name has an alias on the active provider. Any other name goes to the provider unchanged. The usage record keeps both names: the one the app sent and the one the provider got.
 
@@ -39,6 +41,8 @@ The gateway replaces the `model` field of the JSON body when the name has an ali
 A project connects to a provider with the project's own API key for that provider. The key is encrypted in the database, and the dashboard never shows it again. Leave it empty for a provider that needs no key, such as a local Ollama. A project can connect to several providers, and one of them is active.
 
 The project page has four tabs: **Overview**, **Providers**, **Limits** and **Settings**. Connections, their keys and the active provider are on **Providers**.
+
+![The Providers tab of a project: two connected providers, one of them active](../screenshots/project-providers.png)
 
 ## Switching
 

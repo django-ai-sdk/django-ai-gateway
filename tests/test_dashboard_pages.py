@@ -359,7 +359,7 @@ def test_connect_a_provider_from_the_dialog(admin_client, project):
 def test_provider_page_uses_a_segmented_schema_and_visible_hints(admin_client, provider):
     page = get_page(admin_client, f"/providers/{provider.pk}/")
     assert 'class="button-group choice-group" role="radiogroup" aria-label="API style"' in page and 'type="radio" name="endpoints-0-schema"' in page
-    assert 'placeholder="https://openrouter.ai/api/v1"' in page and 'placeholder="pony-xs"' in page
+    assert 'placeholder="https://openrouter.ai/api/v1"' in page and 'placeholder="sure-xs"' in page
     assert "Remove" in page and "Delete?" not in page
 
 

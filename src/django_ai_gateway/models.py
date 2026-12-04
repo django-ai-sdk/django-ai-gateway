@@ -89,7 +89,7 @@ class Endpoint(models.Model):
 
 class Alias(models.Model):
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="aliases")
-    name = models.CharField(max_length=200, help_text='What apps send, e.g. "pony-xs".')
+    name = models.CharField(max_length=200, help_text='What apps send, e.g. "sure-xs".')
     provider_model = models.CharField(
         max_length=200, help_text='What this provider gets, e.g. "openai/gpt-oss-120b:nitro".'
     )

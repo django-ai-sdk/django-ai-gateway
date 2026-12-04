@@ -17,6 +17,8 @@ Each project has four limits, and the gateway records every call. Set the limits
 
 An empty field means no limit. When a project reaches a limit, the gateway answers 429 without calling the provider. The body names the limit, for example `max_requests_per_minute reached`, and the `Retry-After` header gives the seconds until the limit allows calls again.
 
+![The Limits tab of a project: each limit with how much of it is in use](../screenshots/project-limits.png)
+
 The gateway checks the token limits before a call and counts its tokens after the call ends. A call that starts under the limit runs to its end, so a project can go over its token limit by the size of the calls that were running when it reached it.
 
 ### One proxy process
@@ -47,6 +49,10 @@ The gateway reads the token counts from the provider's reply. For OpenAI-style s
 - **Overview** shows calls, tokens and failed calls for the last 24 hours, 7 days or 30 days.
 - **Usage** lists every call, newest first. Filter it by project, provider, model and status code, over 24 hours, 7 days, 30 days or all time.
 - A project's **Overview** tab shows today's calls, tokens, error rate and p50 and p95 latency, the use of its token limits, a 14-day token chart and its five most used models this month.
+
+![The Usage page: every call with its project, provider, model, tokens, duration and result](../screenshots/usage.png)
+
+![A project's Overview tab: today's tokens against its limits, top models and tokens per day](../screenshots/project-overview.png)
 
 ## Usage on the command line
 
