@@ -37,6 +37,11 @@ urlpatterns = [
     path(
         "providers/<int:pk>/delete/", providers.ProviderDeleteView.as_view(), name="provider_delete"
     ),
+    path(
+        "providers/<int:pk>/endpoints/<int:endpoint>/check/",
+        providers.EndpointCheckView.as_view(),
+        name="endpoint_check",
+    ),
     path("usage/", usage.UsageListView.as_view(), name="usage"),
     path("audit/", audit.AuditListView.as_view(), name="audit"),
 ]

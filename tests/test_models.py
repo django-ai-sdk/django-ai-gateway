@@ -8,7 +8,7 @@ from django.core.management import call_command
 from django.db import IntegrityError, connection
 
 from django_ai_gateway.fields import get_fernet
-from django_ai_gateway.models import Alias, AuthScheme, Endpoint, Project, ProjectProvider, Provider, Schema, Usage
+from django_ai_gateway.models import Alias, AuthScheme, Endpoint, Project, ProjectProvider, Provider, ApiStyle, Usage
 from django_ai_gateway.utils import hash_token
 from django_ai_gateway.snapshot import SnapshotStore, build_snapshot, get_config_fingerprint
 from django_ai_gateway.usage import load_token_totals
@@ -20,8 +20,8 @@ pytestmark = pytest.mark.django_db
 @pytest.fixture
 def openrouter():
     provider = Provider.objects.create(slug="openrouter", name="OpenRouter")
-    Endpoint.objects.create(provider=provider, schema=Schema.OPENAI, base_url="https://openrouter.ai/api/v1")
-    Endpoint.objects.create(provider=provider, schema=Schema.ANTHROPIC, base_url="https://openrouter.ai/api")
+    Endpoint.objects.create(provider=provider, api_style=ApiStyle.OPENAI, base_url="https://openrouter.ai/api/v1")
+    Endpoint.objects.create(provider=provider, api_style=ApiStyle.ANTHROPIC, base_url="https://openrouter.ai/api")
     Alias.objects.create(provider=provider, name="pony-xs", provider_model="openai/gpt-oss-120b:nitro")
     return provider
 
@@ -29,7 +29,7 @@ def openrouter():
 @pytest.fixture
 def nebul():
     provider = Provider.objects.create(slug="nebul", name="Nebul")
-    Endpoint.objects.create(provider=provider, schema=Schema.OPENAI, base_url="https://api.inference.nebul.io/v1")
+    Endpoint.objects.create(provider=provider, api_style=ApiStyle.OPENAI, base_url="https://api.inference.nebul.io/v1")
     Alias.objects.create(provider=provider, name="pony-xs", provider_model="openai/gpt-oss-120b")
     return provider
 
@@ -49,7 +49,7 @@ class TestSnapshot:
         token = acme.issue_virtual_key()
         view = build_snapshot().get_project(token)
         assert (view.slug, view.provider, view.api_key) == ("acme", "openrouter", "sk-or-acme")
-        assert view.get_endpoint(Schema.ANTHROPIC).base_url == "https://openrouter.ai/api"
+        assert view.get_endpoint(ApiStyle.ANTHROPIC).base_url == "https://openrouter.ai/api"
         assert view.get_provider_model("pony-xs") == "openai/gpt-oss-120b:nitro"
         assert view.get_provider_model("other") == "other"
 
@@ -60,7 +60,7 @@ class TestSnapshot:
         view = build_snapshot().get_project(token)
         assert (view.provider, view.api_key) == ("nebul", "sk-nebul-acme")
         assert view.get_provider_model("pony-xs") == "openai/gpt-oss-120b"
-        assert view.get_endpoint(Schema.ANTHROPIC) is None
+        assert view.get_endpoint(ApiStyle.ANTHROPIC) is None
 
     def test_disabled_project_and_unconnected_provider_are_left_out(self, acme, openrouter):
         token = acme.issue_virtual_key()
@@ -102,7 +102,7 @@ class TestSnapshot:
         before = get_config_fingerprint()
         Alias.objects.filter(provider=openrouter).update(provider_model="x", updated_at=datetime.now(UTC) + timedelta(seconds=1))
         edited = get_config_fingerprint()
-        Endpoint.objects.filter(provider=openrouter, schema=Schema.ANTHROPIC).delete()
+        Endpoint.objects.filter(provider=openrouter, api_style=ApiStyle.ANTHROPIC).delete()
         assert len({before, edited, get_config_fingerprint()}) == 3
 
     def test_new_virtual_key_replaces_old(self, acme):
@@ -137,7 +137,7 @@ def acme_async(transactional_db, openrouter, nebul):
 class TestModels:
     def test_one_endpoint_per_schema(self, openrouter):
         with pytest.raises(IntegrityError):
-            Endpoint.objects.create(provider=openrouter, schema=Schema.OPENAI, base_url="https://x.test/v1")
+            Endpoint.objects.create(provider=openrouter, api_style=ApiStyle.OPENAI, base_url="https://x.test/v1")
 
 
 class TestEncryption:
@@ -256,21 +256,31 @@ class TestDashboard:
     def test_provider_with_endpoints_and_aliases(self, admin_client):
         data = {
             "name": "Local", "slug": "local",
-            "endpoints-TOTAL_FORMS": 1, "endpoints-INITIAL_FORMS": 0,
-            "endpoints-0-schema": "OLLAMA", "endpoints-0-base_url": "http://localhost:11434", "endpoints-0-auth_scheme": "BEARER",
+            "endpoint-ollama-base_url": "http://localhost:11434", "endpoint-ollama-auth_scheme": "BEARER",
+            "endpoint-openai-base_url": "", "endpoint-openai-auth_scheme": "BEARER",
             "aliases-TOTAL_FORMS": 1, "aliases-INITIAL_FORMS": 0,
             "aliases-0-name": "pony-xs", "aliases-0-provider_model": "llama3",
         }
         assert admin_client.post("/providers/new/", data).status_code == 302
         provider = Provider.objects.get(slug="local")
+        assert provider.endpoints.get().api_style == "OLLAMA"
         assert provider.endpoints.get().base_url == "http://localhost:11434"
         assert provider.aliases.get().provider_model == "llama3"
+
+    def test_emptying_an_address_removes_that_endpoint(self, admin_client, openrouter):
+        data = {
+            "name": "OpenRouter",
+            "endpoint-openai-base_url": "https://openrouter.ai/api/v1", "endpoint-openai-auth_scheme": "BEARER",
+            "endpoint-anthropic-base_url": "", "endpoint-anthropic-auth_scheme": "X_API_KEY",
+            "aliases-TOTAL_FORMS": 0, "aliases-INITIAL_FORMS": 0,
+        }
+        assert admin_client.post(f"/providers/{openrouter.pk}/", data).status_code == 302
+        assert list(openrouter.endpoints.values_list("api_style", flat=True)) == ["OPENAI"]
 
     def test_provider_url_validation_applies(self, admin_client):
         data = {
             "name": "Evil", "slug": "evil",
-            "endpoints-TOTAL_FORMS": 1, "endpoints-INITIAL_FORMS": 0,
-            "endpoints-0-schema": "OPENAI", "endpoints-0-base_url": "http://169.254.169.254/latest", "endpoints-0-auth_scheme": "BEARER",
+            "endpoint-openai-base_url": "http://169.254.169.254/latest", "endpoint-openai-auth_scheme": "BEARER",
             "aliases-TOTAL_FORMS": 0, "aliases-INITIAL_FORMS": 0,
         }
         response = admin_client.post("/providers/new/", data)

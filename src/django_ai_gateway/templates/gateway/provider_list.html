@@ -29,7 +29,7 @@
               <tr>
                 <th scope="row"><a href="{% url 'dashboard:provider' provider.pk %}">{{ provider.name }}</a><span class="text-muted-foreground block font-mono text-xs font-normal"
                                                                                                                   translate="no">{{ provider.slug }}</span></th>
-                <td><span class="flex flex-wrap gap-1">{% for endpoint in provider.endpoints.all %}<span class="badge" data-variant="outline">{{ endpoint.get_schema_display }}</span>{% empty %}<span class="text-muted-foreground text-sm">No address yet</span>{% endfor %}</span></td>
+                <td><span class="flex flex-wrap gap-1">{% for endpoint in provider.endpoints.all %}<span class="badge" data-variant="outline">{{ endpoint.get_api_style_display }}</span>{% empty %}<span class="text-muted-foreground text-sm">No address yet</span>{% endfor %}</span></td>
                 <td class="numeric">{{ provider.alias_count }}</td>
                 <td class="text-sm">{% if provider.connected_count %}{{ provider.active_count }} active · {{ provider.connected_count }} added{% else %}<span class="text-muted-foreground">Not used</span>{% endif %}</td>
                 <td class="numeric">{{ provider.calls_24h|intcomma }}</td>

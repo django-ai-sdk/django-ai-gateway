@@ -72,7 +72,7 @@
             {% include "gateway/includes/slug_field.html" with slug=provider.slug %}
           </section>
         </section>
-        {% include "gateway/includes/formset_table.html" with formset=endpoints title="Endpoints" text="One address per API style." add_label="Add an endpoint" %}
+        {% include "gateway/includes/endpoint_table.html" %}
         {% include "gateway/includes/formset_table.html" with formset=aliases title="Aliases" text="Names your apps use, and this provider's model." add_label="Add an alias" %}
         {% url 'dashboard:providers' as cancel_url %}
         {% include "gateway/includes/save_bar.html" with cancel_url=cancel_url %}
@@ -94,12 +94,12 @@
             <table class="table">
               <thead>
                 <tr>
-                  <th scope="col">Schema</th>
+                  <th scope="col">API style</th>
                   <th scope="col">Base URL</th>
                   <th scope="col">Auth scheme</th>
                 </tr>
               </thead>
-              <tbody>{% for endpoint in endpoint_list %}<tr><td>{{ endpoint.get_schema_display }}</td><td class="font-mono text-xs">{{ endpoint.base_url }}</td><td>{{ endpoint.get_auth_scheme_display }}</td></tr>{% endfor %}</tbody>
+              <tbody>{% for endpoint in endpoint_list %}<tr><td>{{ endpoint.get_api_style_display }}</td><td class="font-mono text-xs">{{ endpoint.base_url }}</td><td>{{ endpoint.get_auth_scheme_display }}</td></tr>{% endfor %}</tbody>
             </table>
           </div>
   {% else %}<p class="text-muted-foreground px-6 py-4 text-sm">No addresses yet.</p>{% endif %}

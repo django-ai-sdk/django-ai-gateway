@@ -5,6 +5,7 @@
 @source '../../src/django_ai_gateway/templates';
 @source '../../src/django_ai_gateway/forms.py';
 @source '../../demo/templates';
+@source '../../src/django_ai_gateway/static/gateway/js/app.js';
 
 @layer components {
   .table {
@@ -188,6 +189,43 @@ tr:has(.remove-toggle > input:checked) .removed-note {
   }
 }
 
+.parameters-editor {
+  @apply flex min-w-[30rem] flex-col gap-2 whitespace-normal;
+}
+.parameters-editor [data-parameter-rows] {
+  @apply gap-2;
+}
+.parameters-editor [data-parameter-add] {
+  @apply -ms-2.5;
+}
+.parameter-row {
+  @apply grid items-center gap-2;
+  grid-template-columns: minmax(10rem, 1fr) 8.5rem minmax(6rem, 0.8fr) auto;
+}
+.parameter-row :is(input, select):not([type='checkbox'], [type='radio']) {
+  @apply w-full min-w-0;
+}
+.form-table tr:has(.parameters-editor) > :is(td, th) {
+  @apply align-top;
+}
+.form-table tr:has(.parameters-editor) > :is(td, th):not(:has(input, select, textarea, .btn)) {
+  @apply pt-[1.125rem];
+}
+.parameter-row [data-parameter-value] > :is(input, select) {
+  @apply w-full;
+}
+@media (width < 40rem) {
+  .parameter-row {
+    grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  }
+  .parameters-editor {
+    @apply min-w-0;
+  }
+  .parameter-row [data-parameter-name] {
+    @apply col-span-3;
+  }
+}
+
 .form-table .input[type="radio"] {
   @apply size-4 min-w-0;
 }
@@ -222,19 +260,6 @@ html {
 .item-group > .item {
   @apply rounded-none px-6 py-4;
 }
-.choice-group {
-  @apply inline-flex! w-fit!;
-}
-.choice-group input {
-  @apply sr-only;
-}
-.choice-group label:has(input:checked) {
-  @apply bg-accent text-accent-foreground;
-}
-.choice-group label:has(input:focus-visible) {
-  @apply ring-ring/50 z-10 ring-3;
-}
-
 .form-table label:has(> input[type="radio"]) {
   @apply -m-1 cursor-pointer p-1;
 }

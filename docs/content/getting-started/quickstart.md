@@ -86,7 +86,7 @@ It adds four providers, five projects with limits and 30 days of calls, and prin
 A provider is one API you send calls to, such as OpenAI, Anthropic, OpenRouter or a local Ollama. Only a superuser can add one.
 
 1. Open **Providers** and add one with a name and a slug.
-2. Add an endpoint for each API style the provider speaks: OpenAI, Anthropic or Ollama. Enter the base URL exactly as the provider documents it, for example `https://openrouter.ai/api/v1`, and pick how it takes its key: `Authorization: Bearer` or `x-api-key`.
+2. Add an endpoint for each API style the provider speaks: OpenAI-compatible, Anthropic-compatible or Ollama. Enter the base URL exactly as the provider documents it, for example `https://openrouter.ai/api/v1`, and pick how it takes its key: `Authorization: Bearer` or `x-api-key`.
 3. Optionally, add model aliases. An alias maps the name an app sends, such as `sure-xs`, to the name this provider uses, such as `openai/gpt-oss-120b:nitro`.
 
 [Providers and switching](../guides/providers.md) explains each field.

@@ -13,9 +13,8 @@ from django_ai_gateway.forwarding import (
     build_provider_headers,
     build_provider_url,
     build_reply_headers,
-    detect_schema,
+    detect_api_style,
     get_rewritten_body,
-    is_allowed_route,
     is_compressed,
     is_unsafe_path,
     read_token,
@@ -48,7 +47,7 @@ CLIENT_TIMEOUT = web.AppKey("client_timeout", float)
 
 async def handle(request: web.Request) -> web.StreamResponse:
     started = time.monotonic()
-    schema = detect_schema(request.headers, request.path)
+    api_style = detect_api_style(request.headers, request.method, request.path)
     project = request.app[STORE].current.get_project(read_token(request.headers))
     status = 0
     try:
@@ -56,12 +55,12 @@ async def handle(request: web.Request) -> web.StreamResponse:
             raise web.HTTPBadRequest(text="path not allowed")
         if project is None:
             raise web.HTTPUnauthorized(text="invalid virtual key")
-        if not is_allowed_route(schema, request.method, request.path):
+        if api_style is None:
             raise web.HTTPNotFound(text=f"{request.method} {request.path} is not served")
-        endpoint = project.get_endpoint(schema)
+        endpoint = project.get_endpoint(api_style)
         if endpoint is None:
             raise web.HTTPNotFound(
-                text=f"provider {project.provider!r} has no {schema.label} endpoint"
+                text=f"provider {project.provider!r} has no {api_style.label} endpoint"
             )
         if is_compressed(request.headers):
             raise web.HTTPUnsupportedMediaType(text="compressed request bodies are not accepted")
@@ -75,7 +74,7 @@ async def handle(request: web.Request) -> web.StreamResponse:
             raise web.HTTPTooManyRequests(
                 text=f"{error.limit} reached", headers={"Retry-After": str(error.retry_after)}
             ) from None
-        response = await relay(request, project, endpoint, schema, slot)
+        response = await relay(request, project, endpoint, api_style, slot)
         status = response.status
         return response
     except web.HTTPException as error:
@@ -87,7 +86,7 @@ async def handle(request: web.Request) -> web.StreamResponse:
             project.slug if project else "-",
             request.method,
             request.rel_url.raw_path[:LOGGED_PATH_LENGTH],
-            schema.label,
+            api_style.label if api_style else "-",
             project.provider if project else "-",
             status or "error",
             (time.monotonic() - started) * 1000,
@@ -95,7 +94,11 @@ async def handle(request: web.Request) -> web.StreamResponse:
 
 
 async def relay(
-    request: web.Request, project: ProjectView, endpoint: EndpointView, schema: str, slot: LimitSlot
+    request: web.Request,
+    project: ProjectView,
+    endpoint: EndpointView,
+    api_style: str,
+    slot: LimitSlot,
 ) -> web.StreamResponse:
     started_at = datetime.now(UTC)
     started = time.monotonic()
@@ -106,7 +109,7 @@ async def relay(
     try:
         body = get_rewritten_body(
             await read_body(request, client_timeout),
-            schema,
+            api_style,
             project.get_provider_model,
             project.get_parameters,
         )
@@ -115,7 +118,7 @@ async def relay(
                 request.method,
                 build_provider_url(
                     endpoint.base_url,
-                    schema,
+                    api_style,
                     request.path,
                     request.rel_url.raw_query_string,
                 ),

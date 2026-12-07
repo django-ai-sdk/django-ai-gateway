@@ -43,14 +43,14 @@ def test_provider_change_lists_alias_differences(admin_client, openrouter):
     alias = openrouter.aliases.get()
     endpoints = list(openrouter.endpoints.order_by("pk"))
     data = {
-        "name": "OpenRouter", "endpoints-TOTAL_FORMS": "2", "endpoints-INITIAL_FORMS": "2",
+        "name": "OpenRouter",
         "aliases-TOTAL_FORMS": "1", "aliases-INITIAL_FORMS": "1",
         "aliases-0-id": alias.pk, "aliases-0-name": "pony-xs", "aliases-0-provider_model": alias.provider_model,
         "aliases-0-parameters": '{"reasoning": {"effort": "low"}}',
     }
-    for index, endpoint in enumerate(endpoints):
-        data |= {f"endpoints-{index}-id": endpoint.pk, f"endpoints-{index}-schema": endpoint.schema,
-                 f"endpoints-{index}-base_url": endpoint.base_url, f"endpoints-{index}-auth_scheme": endpoint.auth_scheme}
+    for endpoint in endpoints:
+        prefix = f"endpoint-{endpoint.api_style.lower()}"
+        data |= {f"{prefix}-base_url": endpoint.base_url, f"{prefix}-auth_scheme": endpoint.auth_scheme}
     assert admin_client.post(f"/providers/{openrouter.pk}/", data).status_code == 302
     assert latest("change").changes == {
         "alias pony-xs": [alias.provider_model, {"model": alias.provider_model, "parameters": {"reasoning": {"effort": "low"}}}]

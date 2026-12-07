@@ -56,19 +56,13 @@ curl https://inference.gateway.test/v1/chat/completions \
 
 ## How the gateway reads a call
 
-The gateway takes the virtual key from `Authorization: Bearer <key>` or from `x-api-key`. It picks the API style from the request:
+The gateway takes the virtual key from `Authorization: Bearer <key>` or from `x-api-key`. The route of the call decides the API style. Each route belongs to one style, except `GET /v1/models`: with an `anthropic-version` header it is an Anthropic-compatible call, without it an OpenAI-compatible call. The gateway serves these routes and answers 404 to anything else:
 
-- A request with an `anthropic-version` header is an Anthropic call.
-- A request to a path under `/api/` is an Ollama call.
-- Every other request is an OpenAI call.
-
-It serves these routes and answers 404 to anything else:
-
-| API style | Routes                                                                                                               |
-| --------- | -------------------------------------------------------------------------------------------------------------------- |
-| OpenAI    | `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/embeddings`, `GET /v1/models`   |
-| Anthropic | `POST /v1/messages`, `POST /v1/messages/count_tokens`, `GET /v1/models`                                              |
-| Ollama    | `POST /api/chat`, `POST /api/generate`, `POST /api/embed`, `POST /api/embeddings`, `POST /api/show`, `GET /api/tags` |
+| API style            | Routes                                                                                                               |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| OpenAI-compatible    | `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/embeddings`, `GET /v1/models`   |
+| Anthropic-compatible | `POST /v1/messages`, `POST /v1/messages/count_tokens`, `GET /v1/models`                                              |
+| Ollama               | `POST /api/chat`, `POST /api/generate`, `POST /api/embed`, `POST /api/embeddings`, `POST /api/show`, `GET /api/tags` |
 
 The project's active provider needs an endpoint for the API style the app uses. If it has none, the gateway answers 404 and names the provider and the missing style.
 

@@ -1,0 +1,55 @@
+<section class="card gap-0 py-0"
+         aria-labelledby="endpoints-heading"
+         id="endpoints-group">
+  <header class="border-b py-4">
+    <h2 id="endpoints-heading" class="font-medium">Endpoints</h2>
+    <p class="text-muted-foreground text-sm">Leave the address empty for a style this provider doesn't speak.</p>
+  </header>
+  <div class="table-container">
+    <table class="table form-table">
+      <thead>
+        <tr>
+          <th scope="col">API style</th>
+          <th scope="col" class="w-1/2">Address</th>
+          <th scope="col">Key goes in</th>
+          <th scope="col">
+            <span class="sr-only">Check</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for form in endpoints %}
+          <tr>
+            <th scope="row" class="font-normal">
+              <span class="block text-sm font-medium">{{ form.api_style.label }}</span>
+              <span class="text-muted-foreground font-mono text-xs" translate="no">{{ form.route }}</span>
+            </th>
+            <td>
+              {{ form.base_url }}
+              {% if form.base_url.errors %}
+                <p class="text-destructive mt-1.5 text-sm whitespace-normal"
+                   id="{{ form.base_url.auto_id }}_error">{{ form.base_url.errors|join:" " }}</p>
+              {% endif %}
+              <p class="text-muted-foreground mt-1.5 text-xs whitespace-normal empty:hidden"
+                 data-check-result
+                 role="status"></p>
+            </td>
+            <td>{{ form.auth_scheme }}</td>
+            <td class="text-right">
+              {% if can_check and form.instance.pk %}
+                <button type="button"
+                        class="btn"
+                        data-variant="ghost"
+                        data-size="sm"
+                        title="Checks the saved address"
+                        data-check="{% url 'dashboard:endpoint_check' form.instance.provider_id form.instance.pk %}">
+                  <span class="icon-[lucide--plug-zap]" aria-hidden="true"></span>Check
+                </button>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

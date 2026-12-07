@@ -53,8 +53,8 @@ class ProjectView:
     max_open_streams: int | None = None
     parameters: Mapping[str, tuple[Mapping[str, object], ...]] = NO_PARAMETERS
 
-    def get_endpoint(self, schema: str) -> EndpointView | None:
-        return self.endpoints.get(schema)
+    def get_endpoint(self, api_style: str) -> EndpointView | None:
+        return self.endpoints.get(api_style)
 
     def get_provider_model(self, model: str) -> str:
         return self.aliases.get(model, model)
@@ -108,7 +108,7 @@ def build_snapshot() -> Snapshot:
             api_key=connection.api_key,
             endpoints=MappingProxyType(
                 {
-                    row.schema: EndpointView(row.base_url, row.auth_scheme)
+                    row.api_style: EndpointView(row.base_url, row.auth_scheme)
                     for row in provider.endpoints.all()
                 }
             ),

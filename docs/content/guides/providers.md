@@ -14,19 +14,21 @@ Only a superuser can add, change or delete a provider. A provider has a name, a 
 
 ### Endpoints
 
-An endpoint is one API style that the provider speaks. A provider has at most one endpoint per style: OpenAI, Anthropic or Ollama. OpenRouter, for example, can have both an OpenAI endpoint and an Anthropic endpoint.
+An endpoint is one API style that the provider speaks. A provider has at most one endpoint per style: OpenAI-compatible, Anthropic-compatible or Ollama. OpenRouter, for example, can have both an OpenAI-compatible endpoint and an Anthropic-compatible endpoint. A local Ollama speaks all three; add only the styles your apps use.
 
 Each endpoint has a base URL and an auth scheme. Enter the base URL exactly as the provider documents it. The gateway adds the path of the call to it:
 
-| API style | The app calls          | The gateway calls              | Example base URL                                            |
-| --------- | ---------------------- | ------------------------------ | ----------------------------------------------------------- |
-| OpenAI    | `/v1/chat/completions` | base URL + `/chat/completions` | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1` |
-| Anthropic | `/v1/messages`         | base URL + `/v1/messages`      | `https://api.anthropic.com`                                 |
-| Ollama    | `/api/chat`            | base URL + `/api/chat`         | `http://localhost:11434`                                    |
+| API style            | The app calls          | The gateway calls              | Example base URL                                            |
+| -------------------- | ---------------------- | ------------------------------ | ----------------------------------------------------------- |
+| OpenAI-compatible    | `/v1/chat/completions` | base URL + `/chat/completions` | `https://api.openai.com/v1`, `https://openrouter.ai/api/v1` |
+| Anthropic-compatible | `/v1/messages`         | base URL + `/v1/messages`      | `https://api.anthropic.com`                                 |
+| Ollama               | `/api/chat`            | base URL + `/api/chat`         | `http://localhost:11434`                                    |
 
-For the OpenAI style the gateway drops the app's `/v1`, because OpenAI-compatible providers put their version in the base URL. The query string goes along, except a `key` parameter.
+For the OpenAI-compatible style the gateway drops the app's `/v1`, because OpenAI-compatible providers put their version in the base URL. The query string goes along, except a `key` parameter.
 
 The base URL must use https. Plain http works only for the hosts in `GATEWAY_PLAIN_HTTP_HOSTS`, which are `localhost`, `127.0.0.1` and `host.docker.internal` by default. From inside Docker, a local Ollama is at `http://host.docker.internal:11434`.
+
+**Check** next to a saved endpoint asks it for its model list, as the first connected project with a key. It shows up once a project is connected to the provider. *Works* means the address, the API style and the key are right. The check uses the saved address, so save a changed address first.
 
 The auth scheme says how the provider takes its key: `Authorization: Bearer <key>` or `x-api-key: <key>`. The Anthropic API uses `x-api-key`.
 
@@ -40,17 +42,19 @@ The gateway replaces the `model` field of the JSON body when the name has an ali
 
 Model parameters are JSON fields the gateway adds to every call for a model, such as a reasoning setting or a temperature. They belong to the alias, because the right fields depend on the provider's model:
 
-| Model behind the alias            | Turns reasoning down or off                          |
-| --------------------------------- | ---------------------------------------------------- |
-| Qwen3 on vLLM                     | `{"chat_template_kwargs": {"enable_thinking": false}}` |
-| gpt-oss on vLLM or OpenAI         | `{"reasoning_effort": "low"}`                        |
-| A router such as OpenRouter       | `{"reasoning": {"effort": "low", "exclude": true}}`  |
-| Ollama                            | `{"think": false}`                                   |
+| Model behind the alias      | Turns reasoning down or off                            |
+| --------------------------- | ------------------------------------------------------ |
+| Qwen3 on vLLM               | `{"chat_template_kwargs": {"enable_thinking": false}}` |
+| gpt-oss on vLLM or OpenAI   | `{"reasoning_effort": "low"}`                          |
+| A router such as OpenRouter | `{"reasoning": {"effort": "low", "exclude": true}}`    |
+| Ollama                      | `{"think": false}`                                     |
 
 Set them in two places:
 
 - On the provider page, next to each alias. They apply to every project.
 - On a project's **Models** tab, for one alias of one of its providers. They apply to that project only and come after the provider's.
+
+Each parameter is a row with a name, a type and a value. The name field suggests common parameters, such as `temperature` and `reasoning.effort`. A dot in a name sets a nested field: `chat_template_kwargs.enable_thinking` becomes `{"chat_template_kwargs": {"enable_thinking": …}}`. The type **Remove** sends `null`. The `{}` button shows the parameters as JSON, for editing them directly.
 
 The gateway's value always wins over what the app sends. Nested objects merge, so `chat_template_kwargs` keeps the app's other fields. A field set to `null` is removed from the call. This is JSON Merge Patch (RFC 7386). `model` and `stream` cannot be set, because the gateway manages them. When a project switches provider, the parameters of the new provider's alias apply within a second.
 

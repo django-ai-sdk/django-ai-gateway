@@ -8,12 +8,13 @@ from django.core.validators import RegexValidator
 
 from django_ai_gateway.models import (
     Alias,
+    ApiStyle,
+    AuthScheme,
     Endpoint,
     Project,
     ProjectParameters,
     ProjectProvider,
     Provider,
-    Schema,
     validate_parameters,
 )
 
@@ -67,6 +68,7 @@ def style_fields(form: forms.BaseForm) -> None:
             css += " font-mono"
         elif isinstance(field, ParametersField):
             widget.attrs.update(CODE_ATTRS)
+            widget.attrs["data-parameters"] = ""
             css += " field-sizing-content min-h-9 font-mono text-xs"
         elif name in IDENTIFIER_FIELDS and not isinstance(
             form, NewProjectForm | ProjectNameForm | ProviderForm
@@ -282,42 +284,75 @@ class ProviderForm(StyledFormMixin, forms.ModelForm):
             del self.fields["slug"]
 
 
-class ChoiceGroup(forms.RadioSelect):
-    template_name = "gateway/widgets/choice_group.html"
-
-    def __init__(self, label: str, **kwargs: Any) -> None:
-        super().__init__(**kwargs)
-        self.label = label
-
-    def get_context(self, name: str, value: Any, attrs: dict[str, Any] | None) -> dict[str, Any]:
-        context = super().get_context(name, value, attrs)
-        context["widget"]["label"] = self.label
-        return context
+API_STYLE_ROUTES = {
+    ApiStyle.OPENAI: "/v1/chat/completions",
+    ApiStyle.ANTHROPIC: "/v1/messages",
+    ApiStyle.OLLAMA: "/api/chat",
+}
+ADDRESS_EXAMPLES = {
+    ApiStyle.OPENAI: "https://openrouter.ai/api/v1",
+    ApiStyle.ANTHROPIC: "https://api.anthropic.com",
+    ApiStyle.OLLAMA: "http://localhost:11434",
+}
 
 
 class EndpointForm(forms.ModelForm):
-    schema = forms.ChoiceField(
-        choices=Schema.choices,
-        widget=ChoiceGroup("API style"),
-        label="API style",
-    )
+    """One fixed row per API style. An empty address means the provider doesn't speak it."""
 
     class Meta:
         model = Endpoint
-        fields = ["schema", "base_url", "auth_scheme"]
+        fields = ["base_url", "auth_scheme"]
+
+    def __init__(self, *args: Any, api_style: ApiStyle, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.api_style = api_style
+        self.route = API_STYLE_ROUTES[api_style]
+        address = self.fields["base_url"]
+        address.required = False
+        address.label = f"{api_style.label} address"
+        address.help_text = ""
+        address.widget.attrs["placeholder"] = ADDRESS_EXAMPLES[api_style]
+        self.fields["auth_scheme"].label = f"{api_style.label} key"
+        self.fields["auth_scheme"].required = False
+        style_fields(self)
+
+    def _post_clean(self) -> None:
+        if self.cleaned_data.get("base_url"):
+            super()._post_clean()  # ty: ignore[missing-attribute]
+
+    def save_for(self, provider: Provider) -> None:
+        endpoint = self.instance
+        if not self.cleaned_data["base_url"]:
+            if endpoint.pk:
+                endpoint.delete()
+            return
+        endpoint.provider = provider
+        endpoint.api_style = self.api_style
+        endpoint.save()
 
 
-EndpointFormSet = forms.inlineformset_factory(
-    Provider,
-    Endpoint,
-    form=EndpointForm,
-    formset=StyledInlineFormSet,
-    fields=["schema", "base_url", "auth_scheme"],
-    labels={"base_url": "Address", "auth_scheme": "Key goes in"},
-    help_texts={"base_url": "For example https://openrouter.ai/api/v1"},
-    extra=0,
-    can_delete=True,
-)
+def get_endpoint_forms(provider: Provider, data: Any = None) -> list[EndpointForm]:
+    saved = (
+        {endpoint.api_style: endpoint for endpoint in provider.endpoints.all()}
+        if provider.pk
+        else {}
+    )
+    return [
+        EndpointForm(
+            data,
+            instance=saved.get(style)
+            or Endpoint(
+                api_style=style,
+                auth_scheme=AuthScheme.X_API_KEY
+                if style == ApiStyle.ANTHROPIC
+                else AuthScheme.BEARER,
+            ),
+            prefix=f"endpoint-{style.lower()}",
+            api_style=style,
+        )
+        for style in ApiStyle
+    ]
+
 
 AliasFormSet = forms.inlineformset_factory(
     Provider,

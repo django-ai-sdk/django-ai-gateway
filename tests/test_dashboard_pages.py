@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 import pytest
 from django.contrib.staticfiles import finders
 
-from django_ai_gateway.models import Alias, Endpoint, Project, ProjectProvider, Provider, Schema, Usage
+from django_ai_gateway.models import Alias, Endpoint, Project, ProjectProvider, Provider, ApiStyle, Usage
 from django_ai_gateway.snapshot import build_snapshot
 from django_ai_gateway.views.projects import get_snippets
 from tests.conftest import STAFF_PASSWORD, add_totp, store_call, store_calls
@@ -17,7 +17,7 @@ PROVIDER_KEYS = ("sk-or-pages", "sk-nebul-pages")
 @pytest.fixture
 def provider():
     provider = Provider.objects.create(slug="openrouter", name="OpenRouter")
-    Endpoint.objects.create(provider=provider, schema=Schema.OPENAI, base_url="https://openrouter.ai/api/v1")
+    Endpoint.objects.create(provider=provider, api_style=ApiStyle.OPENAI, base_url="https://openrouter.ai/api/v1")
     Alias.objects.create(provider=provider, name="pony-xs", provider_model="openai/gpt-oss-120b:nitro")
     return provider
 
@@ -356,10 +356,11 @@ def test_connect_a_provider_from_the_dialog(admin_client, project):
     assert "data-open-on-load" in page and "Select a valid choice" in page
 
 
-def test_provider_page_uses_a_segmented_schema_and_visible_hints(admin_client, provider):
+def test_provider_page_shows_api_styles_as_cards_with_their_route(admin_client, provider):
     page = get_page(admin_client, f"/providers/{provider.pk}/")
-    assert 'class="button-group choice-group" role="radiogroup" aria-label="API style"' in page and 'type="radio" name="endpoints-0-schema"' in page
-    assert 'placeholder="https://openrouter.ai/api/v1"' in page and 'placeholder="sure-xs"' in page
+    assert 'name="endpoint-openai-base_url"' in page and 'name="endpoint-ollama-base_url"' in page
+    assert "Anthropic-compatible" in page and "/v1/messages" in page
+    assert 'placeholder="http://localhost:11434"' in page and 'placeholder="sure-xs"' in page
     assert "Remove" in page and "Delete?" not in page
 
 

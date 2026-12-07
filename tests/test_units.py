@@ -6,10 +6,10 @@ import pytest
 
 from multidict import CIMultiDict, CIMultiDictProxy
 
-from django_ai_gateway.forwarding import build_provider_url, is_compressed, get_rewritten_body
+from django_ai_gateway.forwarding import build_provider_url, detect_api_style, get_rewritten_body, is_compressed
 from django_ai_gateway.limits import LimitExceededError, LimitTracker
 from django_ai_gateway.metering import Meter, TokenUsage
-from django_ai_gateway.models import Schema
+from django_ai_gateway.models import ApiStyle
 from django_ai_gateway.snapshot import ProjectView
 from django_ai_gateway.usage import UsageWriter
 
@@ -58,23 +58,23 @@ class TestMeter:
 
 class TestForwarding:
     def test_openai_client_v1_is_replaced_by_base_url(self):
-        url = build_provider_url("https://openrouter.ai/api/v1", Schema.OPENAI, "/v1/chat/completions", "")
+        url = build_provider_url("https://openrouter.ai/api/v1", ApiStyle.OPENAI, "/v1/chat/completions", "")
         assert str(url) == "https://openrouter.ai/api/v1/chat/completions"
 
     def test_gemini_style_base_url(self):
-        url = build_provider_url("https://g.test/v1beta/openai/", Schema.OPENAI, "/v1/chat/completions", "")
+        url = build_provider_url("https://g.test/v1beta/openai/", ApiStyle.OPENAI, "/v1/chat/completions", "")
         assert str(url) == "https://g.test/v1beta/openai/chat/completions"
 
     def test_other_schemas_keep_full_path(self):
-        url = build_provider_url("https://api.anthropic.com", Schema.ANTHROPIC, "/v1/messages", "")
+        url = build_provider_url("https://api.anthropic.com", ApiStyle.ANTHROPIC, "/v1/messages", "")
         assert str(url) == "https://api.anthropic.com/v1/messages"
 
     def test_v1beta_is_not_mistaken_for_v1(self):
-        url = build_provider_url("https://x.test/v1", Schema.OPENAI, "/v1beta/x", "")
+        url = build_provider_url("https://x.test/v1", ApiStyle.OPENAI, "/v1beta/x", "")
         assert str(url) == "https://x.test/v1/v1beta/x"
 
     def test_token_query_params_are_dropped(self):
-        url = build_provider_url("https://x.test", Schema.OLLAMA, "/api/tags", "a=1&key=vk&%6Bey=vk&b=2")
+        url = build_provider_url("https://x.test", ApiStyle.OLLAMA, "/api/tags", "a=1&key=vk&%6Bey=vk&b=2")
         assert str(url) == "https://x.test/api/tags?a=1&b=2"
 
     @pytest.mark.parametrize(("values", "expected"), [([], False), (["identity"], False), (["identity, gzip"], True), (["identity", "br"], True)])
@@ -83,18 +83,18 @@ class TestForwarding:
         assert is_compressed(headers) is expected
 
     def test_include_usage_added_once_and_merged(self):
-        prepared = get_rewritten_body(b'{"model":"m","stream":true,"stream_options":{"x":1}}', Schema.OPENAI, str)
+        prepared = get_rewritten_body(b'{"model":"m","stream":true,"stream_options":{"x":1}}', ApiStyle.OPENAI, str)
         assert json.loads(prepared.body)["stream_options"] == {"x": 1, "include_usage": True}
         opted_out = b'{"model":"m","stream":true,"stream_options":{"include_usage":false}}'
-        forced = get_rewritten_body(opted_out, Schema.OPENAI, str).body
+        forced = get_rewritten_body(opted_out, ApiStyle.OPENAI, str).body
         assert json.loads(forced)["stream_options"] == {"include_usage": True}
 
     def test_anthropic_stream_body_untouched(self):
         body = b'{"model":"m","stream":true}'
-        assert get_rewritten_body(body, Schema.ANTHROPIC, str).body == body
+        assert get_rewritten_body(body, ApiStyle.ANTHROPIC, str).body == body
 
     def test_non_json_body_untouched(self):
-        assert get_rewritten_body(b"\x1f\x8b gzip", Schema.OPENAI, str).body == b"\x1f\x8b gzip"
+        assert get_rewritten_body(b"\x1f\x8b gzip", ApiStyle.OPENAI, str).body == b"\x1f\x8b gzip"
 
 
 def project(**limits):
@@ -198,7 +198,7 @@ class TestModelParameters:
 
         layers = ({"reasoning_effort": "high", "temperature": 0.2}, {"reasoning_effort": "low"})
         body = b'{"model":"sure-m","reasoning_effort":"medium","stream":true}'
-        rewritten = get_rewritten_body(body, Schema.OPENAI, lambda m: "gpt-oss-120b", lambda m: layers)
+        rewritten = get_rewritten_body(body, ApiStyle.OPENAI, lambda m: "gpt-oss-120b", lambda m: layers)
         data = orjson.loads(rewritten.body)
         assert data["reasoning_effort"] == "low" and data["temperature"] == 0.2
         assert data["model"] == "gpt-oss-120b" and data["stream"] is True
@@ -206,7 +206,7 @@ class TestModelParameters:
 
     def test_no_parameters_keeps_the_body(self):
         body = b'{"model": "x",  "messages": []}'
-        assert get_rewritten_body(body, Schema.OPENAI, str, lambda m: ()).body == body
+        assert get_rewritten_body(body, ApiStyle.OPENAI, str, lambda m: ()).body == body
 
     def test_parameters_cannot_set_model_or_stream(self):
         from django.core.exceptions import ValidationError
@@ -217,3 +217,26 @@ class TestModelParameters:
             with pytest.raises(ValidationError):
                 validate_parameters(bad)
         validate_parameters({"chat_template_kwargs": {"enable_thinking": False}})
+
+
+ANTHROPIC_HEADERS = CIMultiDictProxy(CIMultiDict({"anthropic-version": "2023-06-01"}))
+NO_HEADERS = CIMultiDictProxy(CIMultiDict())
+
+
+@pytest.mark.parametrize(
+    ("headers", "method", "path", "expected"),
+    [
+        (NO_HEADERS, "POST", "/v1/chat/completions", ApiStyle.OPENAI),
+        (NO_HEADERS, "POST", "/v1/embeddings", ApiStyle.OPENAI),
+        (NO_HEADERS, "POST", "/v1/messages", ApiStyle.ANTHROPIC),
+        (NO_HEADERS, "POST", "/api/chat", ApiStyle.OLLAMA),
+        (NO_HEADERS, "GET", "/api/tags", ApiStyle.OLLAMA),
+        (NO_HEADERS, "GET", "/v1/models", ApiStyle.OPENAI),
+        (ANTHROPIC_HEADERS, "GET", "/v1/models", ApiStyle.ANTHROPIC),
+        (ANTHROPIC_HEADERS, "POST", "/v1/chat/completions", ApiStyle.OPENAI),
+        (NO_HEADERS, "GET", "/api/chat", None),
+        (NO_HEADERS, "POST", "/v1/files", None),
+    ],
+)
+def test_the_route_decides_the_api_style(headers, method, path, expected):
+    assert detect_api_style(headers, method, path) == expected

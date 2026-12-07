@@ -16,7 +16,7 @@
               <th scope="col">Name in your apps</th>
               <th scope="col">Model at this provider</th>
               <th scope="col">From the provider</th>
-              <th scope="col" class="w-2/5">This project</th>
+              <th scope="col" class="w-1/2">This project</th>
             </tr>
           </thead>
           {% for provider, rows in parameters_form.get_rows %}
@@ -30,7 +30,8 @@
               {% for alias, field in rows %}
                 <tr>
                   <td class="font-mono" translate="no">{{ alias.name }}</td>
-                  <td class="text-muted-foreground font-mono" translate="no">{{ alias.provider_model }}</td>
+                  <td class="text-muted-foreground font-mono whitespace-normal [overflow-wrap:anywhere]"
+                      translate="no">{{ alias.provider_model }}</td>
                   <td class="whitespace-normal">
                     {% if alias.parameters %}
                       <code class="font-mono text-xs break-words">{{ alias.parameters|as_json }}</code>
@@ -59,7 +60,7 @@
       </div>
       {% if can_edit %}
         <footer class="flex items-center justify-between gap-4 border-t px-6 py-3">
-          <p class="text-muted-foreground text-sm">JSON. null removes a field.</p>
+          <p class="text-muted-foreground text-sm">A dot in a name sets a nested field, such as reasoning.effort.</p>
           <button type="submit" class="btn" data-pending="Saving…">Save parameters</button>
         </footer>
       {% endif %}

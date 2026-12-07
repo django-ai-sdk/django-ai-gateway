@@ -13,6 +13,7 @@ from django.utils import timezone
 from django_ai_gateway.audit import record_command
 from django_ai_gateway.models import (
     Alias,
+    ApiStyle,
     AuditEvent,
     AuthScheme,
     DailyUsage,
@@ -21,7 +22,6 @@ from django_ai_gateway.models import (
     ProjectParameters,
     ProjectProvider,
     Provider,
-    Schema,
     Usage,
 )
 
@@ -35,7 +35,7 @@ HOURLY_WEIGHTS = [1, 1, 1, 1, 1, 2, 3, 5, 8, 10, 10, 9, 8, 9, 10, 10, 9, 7, 5, 4
 class ProviderSeed:
     slug: str
     name: str
-    schema: str
+    api_style: str
     base_url: str
     auth_scheme: str
     aliases: dict[str, str]
@@ -59,7 +59,7 @@ PROVIDERS = (
     ProviderSeed(
         "sovereign",
         "SovereignProvider",
-        Schema.OPENAI,
+        ApiStyle.OPENAI,
         "https://api.sovereign.example/v1",
         AuthScheme.BEARER,
         {
@@ -74,7 +74,7 @@ PROVIDERS = (
     ProviderSeed(
         "openai",
         "OpenAI",
-        Schema.OPENAI,
+        ApiStyle.OPENAI,
         "https://api.openai.com/v1",
         AuthScheme.BEARER,
         {"sure-xs": "gpt-oss-20b", "sure-m": "gpt-oss-120b"},
@@ -83,7 +83,7 @@ PROVIDERS = (
     ProviderSeed(
         "closedrouter",
         "ClosedRouter",
-        Schema.OPENAI,
+        ApiStyle.OPENAI,
         "https://closedrouter.example/api/v1",
         AuthScheme.BEARER,
         {
@@ -97,7 +97,7 @@ PROVIDERS = (
     ProviderSeed(
         "ollama",
         "Ollama on the build server",
-        Schema.OLLAMA,
+        ApiStyle.OLLAMA,
         "http://localhost:11434",
         AuthScheme.BEARER,
         {"sure-xs": "llama3.2:3b", "sure-m": "qwen3:14b", "sure-vision": "llama3.2-vision:11b"},
@@ -255,7 +255,7 @@ def create_providers() -> dict[str, tuple[Provider, ProviderSeed]]:
         provider = Provider.objects.create(slug=seed.slug, name=seed.name)
         Endpoint.objects.create(
             provider=provider,
-            schema=seed.schema,
+            api_style=seed.api_style,
             base_url=seed.base_url,
             auth_scheme=seed.auth_scheme,
         )

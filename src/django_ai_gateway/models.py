@@ -48,9 +48,9 @@ def validate_provider_url(url: str) -> None:
     )
 
 
-class Schema(models.TextChoices):
-    OPENAI = "OPENAI", "OpenAI"
-    ANTHROPIC = "ANTHROPIC", "Anthropic"
+class ApiStyle(models.TextChoices):
+    OPENAI = "OPENAI", "OpenAI-compatible"
+    ANTHROPIC = "ANTHROPIC", "Anthropic-compatible"
     OLLAMA = "OLLAMA", "Ollama"
 
 
@@ -82,7 +82,7 @@ class Provider(models.Model):
 
 class Endpoint(models.Model):
     provider = models.ForeignKey(Provider, on_delete=models.CASCADE, related_name="endpoints")
-    schema = models.CharField(max_length=16, choices=Schema.choices)
+    api_style = models.CharField(max_length=16, choices=ApiStyle.choices)
     base_url = models.URLField(
         validators=[validate_provider_url],
         help_text="Exactly as the provider documents it, e.g. https://openrouter.ai/api/v1. "
@@ -96,12 +96,12 @@ class Endpoint(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["provider", "schema"], name="unique_endpoint_per_schema"
+                fields=["provider", "api_style"], name="unique_endpoint_per_api_style"
             ),
         ]
 
     def __str__(self) -> str:
-        return f"{self.provider.slug} {self.get_schema_display()}"
+        return f"{self.provider.slug} {self.get_api_style_display()}"
 
 
 class Alias(models.Model):

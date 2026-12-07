@@ -9,7 +9,7 @@ from multidict import CIMultiDict
 
 from django_ai_gateway.fields import get_fernet
 from django_ai_gateway.limits import LimitTracker
-from django_ai_gateway.models import AuthScheme, DailyUsage, Schema
+from django_ai_gateway.models import AuthScheme, DailyUsage, ApiStyle
 from django_ai_gateway.utils import hash_token
 from django_ai_gateway.relay import create_app
 from django_ai_gateway.snapshot import EndpointView, ProjectView, Snapshot, SnapshotStore
@@ -141,8 +141,8 @@ def make_project(provider_server):
 
     def make(provider="a", **overrides):
         endpoints = {
-            Schema.OPENAI: EndpointView(f"{base}/{provider}/v1", AuthScheme.BEARER),
-            Schema.ANTHROPIC: EndpointView(f"{base}/claude", AuthScheme.X_API_KEY),
+            ApiStyle.OPENAI: EndpointView(f"{base}/{provider}/v1", AuthScheme.BEARER),
+            ApiStyle.ANTHROPIC: EndpointView(f"{base}/claude", AuthScheme.X_API_KEY),
         }
         aliases = {
             "a": {"chat": "a-model"},

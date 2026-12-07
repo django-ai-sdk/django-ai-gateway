@@ -8,7 +8,7 @@ from urllib.parse import unquote
 from multidict import CIMultiDict
 from yarl import URL
 
-from django_ai_gateway.models import AuthScheme, Schema
+from django_ai_gateway.models import ApiStyle, AuthScheme
 from django_ai_gateway.utils import apply_merge_patch, dump_json, parse_json
 
 if TYPE_CHECKING:
@@ -60,9 +60,9 @@ REPLY_NOT_FORWARDED = HOP_BY_HOP | {
     "openai-project",
     "anthropic-organization-id",
 }
-STRIPPED_CLIENT_PREFIX = {Schema.OPENAI: "/v1"}
-ALLOWED_ROUTES: dict[str, frozenset[tuple[str, str]]] = {
-    Schema.OPENAI: frozenset(
+STRIPPED_CLIENT_PREFIX = {ApiStyle.OPENAI: "/v1"}
+ALLOWED_ROUTES: dict[ApiStyle, frozenset[tuple[str, str]]] = {
+    ApiStyle.OPENAI: frozenset(
         {
             ("POST", "/v1/chat/completions"),
             ("POST", "/v1/completions"),
@@ -71,14 +71,14 @@ ALLOWED_ROUTES: dict[str, frozenset[tuple[str, str]]] = {
             ("GET", "/v1/models"),
         }
     ),
-    Schema.ANTHROPIC: frozenset(
+    ApiStyle.ANTHROPIC: frozenset(
         {
             ("POST", "/v1/messages"),
             ("POST", "/v1/messages/count_tokens"),
             ("GET", "/v1/models"),
         }
     ),
-    Schema.OLLAMA: frozenset(
+    ApiStyle.OLLAMA: frozenset(
         {
             ("POST", "/api/chat"),
             ("POST", "/api/generate"),
@@ -99,20 +99,16 @@ class RewrittenBody:
     provider_model: str
 
 
-def detect_schema(headers: CIMultiDictProxy[str], path: str) -> Schema:
-    if "anthropic-version" in headers:
-        return Schema.ANTHROPIC
-    if path.startswith("/api/"):
-        return Schema.OLLAMA
-    return Schema.OPENAI
+def detect_api_style(headers: CIMultiDictProxy[str], method: str, path: str) -> ApiStyle | None:
+    """The style that serves this route. Only GET /v1/models is shared: the Anthropic header decides."""
+    styles = [style for style, routes in ALLOWED_ROUTES.items() if (method, path) in routes]
+    if len(styles) > 1:
+        return ApiStyle.ANTHROPIC if "anthropic-version" in headers else ApiStyle.OPENAI
+    return styles[0] if styles else None
 
 
 def is_unsafe_path(raw_path: str) -> bool:
     return bool(UNSAFE_PATH.search(raw_path))
-
-
-def is_allowed_route(schema: str, method: str, path: str) -> bool:
-    return (method, path) in ALLOWED_ROUTES[schema]
 
 
 def is_compressed(headers: CIMultiDictProxy[str]) -> bool:
@@ -174,8 +170,8 @@ def get_query_without_tokens(raw_query: str) -> str:
     )
 
 
-def build_provider_url(base_url: str, schema: str, path: str, raw_query: str) -> URL:
-    prefix = STRIPPED_CLIENT_PREFIX.get(schema, "")
+def build_provider_url(base_url: str, api_style: str, path: str, raw_query: str) -> URL:
+    prefix = STRIPPED_CLIENT_PREFIX.get(api_style, "")
     if prefix and (path == prefix or path.startswith(prefix + "/")):
         path = path[len(prefix) :]
     query = get_query_without_tokens(raw_query)
@@ -184,7 +180,7 @@ def build_provider_url(base_url: str, schema: str, path: str, raw_query: str) ->
 
 def get_rewritten_body(
     body: bytes,
-    schema: str,
+    api_style: str,
     get_provider_model: Callable[[str], str],
     get_parameters: Callable[[str], tuple[Mapping[str, object], ...]] = lambda model: (),
 ) -> RewrittenBody:
@@ -200,7 +196,7 @@ def get_rewritten_body(
         changed = True
     if changed:
         data["model"] = provider_model
-    if schema == Schema.OPENAI and data.get("stream") is True:
+    if api_style == ApiStyle.OPENAI and data.get("stream") is True:
         options = data.get("stream_options")
         if not isinstance(options, dict) or options.get("include_usage") is not True:
             data["stream_options"] = {
