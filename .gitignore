@@ -188,5 +188,6 @@ skills-lock.json
 # uv reads it; tracked despite the global gitignore.
 !.python-version
 .tackline/
-/public/
+# Docs build output (served from public/docs/; public/index.html is the website)
+/public/docs/
 docs/.dokk/

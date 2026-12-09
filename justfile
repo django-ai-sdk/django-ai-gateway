@@ -76,7 +76,7 @@ build:
 check-dist:
     uvx twine check dist/*
 
-[doc("Check the docs and build the site into public/")]
+[doc("Check the docs and build them into public/docs/")]
 docs-build:
     uv run --group docs dokk check --root docs
     uv run --group docs dokk build --root docs

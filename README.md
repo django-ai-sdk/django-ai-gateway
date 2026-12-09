@@ -5,6 +5,7 @@
   <br />
   <i>A self-hosted LLM gateway, built in Django.</i>
   <br />
+  <a href="https://django-ai-sdk.github.io/django-ai-gateway/">Website</a> ·
   <a href="https://github.com/django-ai-sdk/django-ai-sdk">SDK</a> ·
   <a href="https://pypi.org/project/django-ai-sdk/">SDK on PyPI</a> ·
   <a href="https://github.com/django-ai-sdk/studio">Studio</a> ·

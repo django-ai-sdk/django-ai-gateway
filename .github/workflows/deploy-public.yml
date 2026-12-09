@@ -1,9 +1,9 @@
-name: Deploy docs to GitHub Pages
+name: Deploy the website and docs to GitHub Pages
 
 on:
   push:
     branches: [main]
-    paths: ["docs/**"]
+    paths: ["docs/**", "public/**"]
   workflow_dispatch:
 
 permissions:

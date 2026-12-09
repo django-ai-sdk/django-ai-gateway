@@ -1,12 +1,13 @@
 # Django AI Gateway documentation, built with dokk: dokk serve --root docs / dokk build --root docs
 title = "Django AI Gateway"
 description = "A self-hosted LLM gateway, built in Django."
-site_url = "https://django-ai-sdk.github.io/django-ai-gateway/"
+site_url = "https://django-ai-sdk.github.io/django-ai-gateway/docs/"
 content_dir = "content"
-out_dir = "../public"
+out_dir = "../public/docs"
 
 [links]
 github = "https://github.com/django-ai-sdk/django-ai-gateway"
+website = "https://django-ai-sdk.github.io/django-ai-gateway/"
 pypi = "https://pypi.org/project/django-ai-gateway/"
 edit_url = "https://github.com/django-ai-sdk/django-ai-gateway/edit/main/docs/content/{path}"
 
