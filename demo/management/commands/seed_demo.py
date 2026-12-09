@@ -63,11 +63,11 @@ PROVIDERS = (
         "https://api.sovereign.example/v1",
         AuthScheme.BEARER,
         {
-            "sure-xs": "meta-llama/Llama-3.1-8B-Instruct",
-            "sure-m": "meta-llama/Llama-3.3-70B-Instruct",
-            "sure-l": "deepseek-ai/DeepSeek-R1",
-            "sure-vision": "Qwen/Qwen2.5-VL-72B-Instruct",
-            "sure-embed": "BAAI/bge-m3",
+            "pony-xs": "meta-llama/Llama-3.1-8B-Instruct",
+            "pony-m": "meta-llama/Llama-3.3-70B-Instruct",
+            "pony-l": "deepseek-ai/DeepSeek-R1",
+            "pony-vision": "Qwen/Qwen2.5-VL-72B-Instruct",
+            "pony-embed": "BAAI/bge-m3",
         },
         3.2,
     ),
@@ -77,7 +77,7 @@ PROVIDERS = (
         ApiStyle.OPENAI,
         "https://api.openai.com/v1",
         AuthScheme.BEARER,
-        {"sure-xs": "gpt-oss-20b", "sure-m": "gpt-oss-120b"},
+        {"pony-xs": "gpt-oss-20b", "pony-m": "gpt-oss-120b"},
         2.4,
     ),
     ProviderSeed(
@@ -87,10 +87,10 @@ PROVIDERS = (
         "https://closedrouter.example/api/v1",
         AuthScheme.BEARER,
         {
-            "sure-xs": "qwen/qwen3-32b",
-            "sure-m": "mistralai/mistral-small-3.2-24b-instruct",
-            "sure-l": "moonshotai/kimi-k2",
-            "sure-vision": "meta-llama/llama-4-maverick",
+            "pony-xs": "qwen/qwen3-32b",
+            "pony-m": "mistralai/mistral-small-3.2-24b-instruct",
+            "pony-l": "moonshotai/kimi-k2",
+            "pony-vision": "meta-llama/llama-4-maverick",
         },
         2.8,
     ),
@@ -100,7 +100,7 @@ PROVIDERS = (
         ApiStyle.OLLAMA,
         "http://localhost:11434",
         AuthScheme.BEARER,
-        {"sure-xs": "llama3.2:3b", "sure-m": "qwen3:14b", "sure-vision": "llama3.2-vision:11b"},
+        {"pony-xs": "llama3.2:3b", "pony-m": "qwen3:14b", "pony-vision": "llama3.2-vision:11b"},
         6.5,
     ),
 )
@@ -111,7 +111,7 @@ PROJECTS = (
         "Molenwijk Transport",
         ("sovereign", "openai"),
         900,
-        {"sure-m": 6, "sure-xs": 3, "sure-vision": 1},
+        {"pony-m": 6, "pony-xs": 3, "pony-vision": 1},
         2400,
         380,
         switched_days_ago=4,
@@ -121,7 +121,7 @@ PROJECTS = (
         "Zorggroep Duinzicht",
         ("sovereign",),
         700,
-        {"sure-embed": 6, "sure-xs": 4},
+        {"pony-embed": 6, "pony-xs": 4},
         900,
         120,
     ),
@@ -130,7 +130,7 @@ PROJECTS = (
         "Grachtbank",
         ("closedrouter", "ollama"),
         260,
-        {"sure-m": 5, "sure-xs": 4, "sure-vision": 1},
+        {"pony-m": 5, "pony-xs": 4, "pony-vision": 1},
         1200,
         450,
     ),
@@ -139,7 +139,7 @@ PROJECTS = (
         "Polderpers",
         ("ollama",),
         40,
-        {"sure-m": 1},
+        {"pony-m": 1},
         5200,
         1400,
     ),
@@ -148,21 +148,21 @@ PROJECTS = (
         "Tulpenhuis",
         ("openai",),
         120,
-        {"sure-xs": 1},
+        {"pony-xs": 1},
         600,
         200,
         disabled=True,
     ),
 )
 ALIAS_PARAMETERS = {
-    ("sovereign", "sure-l"): {"temperature": 0.6, "max_tokens": 8192},
-    ("openai", "sure-m"): {"reasoning_effort": "medium"},
-    ("closedrouter", "sure-l"): {"reasoning": {"effort": "medium"}},
-    ("ollama", "sure-m"): {"think": False},
+    ("sovereign", "pony-l"): {"temperature": 0.6, "max_tokens": 8192},
+    ("openai", "pony-m"): {"reasoning_effort": "medium"},
+    ("closedrouter", "pony-l"): {"reasoning": {"effort": "medium"}},
+    ("ollama", "pony-m"): {"think": False},
 }
 PROJECT_PARAMETERS = {
-    ("grachtbank", "closedrouter", "sure-l"): {"reasoning": {"effort": "low", "exclude": True}},
-    ("molenwijk-transport", "sovereign", "sure-xs"): {"temperature": 0.1},
+    ("grachtbank", "closedrouter", "pony-l"): {"reasoning": {"effort": "low", "exclude": True}},
+    ("molenwijk-transport", "sovereign", "pony-xs"): {"temperature": 0.1},
 }
 HISTORY = (
     (
@@ -188,7 +188,7 @@ HISTORY = (
         "DASHBOARD",
         "parameters",
         "grachtbank",
-        {"sure-l at ClosedRouter": [None, {"reasoning": {"effort": "low", "exclude": True}}]},
+        {"pony-l at ClosedRouter": [None, {"reasoning": {"effort": "low", "exclude": True}}]},
     ),
     (1, "jan", "SIGN_IN", "login_failed", "", {}),
     (
@@ -355,7 +355,7 @@ def generate_calls(
                 continue
             model = random_source.choices(models, model_weights)[0]
             if model not in provider.aliases:
-                model = "sure-m"
+                model = "pony-m"
             status = random_source.choices(statuses, status_weights)[0]
             calls.append(
                 make_call(project, seed, provider, model, status, started_at, random_source)
@@ -372,7 +372,7 @@ def make_call(
     started_at: datetime,
     random_source: random.Random,
 ) -> Usage:
-    embedding = model == "sure-embed"
+    embedding = model == "pony-embed"
     if status in (401, 429):
         duration = random_source.uniform(2, 15)
         input_tokens = output_tokens = None

@@ -13,6 +13,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name='alias',
             name='name',
-            field=models.CharField(help_text='What apps send, e.g. "sure-xs".', max_length=200),
+            field=models.CharField(help_text='What apps send, e.g. "pony-xs".', max_length=200),
         ),
     ]

@@ -34,7 +34,7 @@ The auth scheme says how the provider takes its key: `Authorization: Bearer <key
 
 ### Model aliases
 
-An alias maps a model name that apps send to the name this provider uses. For example, `sure-xs` can map to `openai/gpt-oss-120b:nitro` on OpenRouter and to `gpt-oss:120b` on a local Ollama. An app that sends `sure-xs` then works on either provider without a change.
+An alias maps a model name that apps send to the name this provider uses. For example, `pony-xs` can map to `openai/gpt-oss-120b:nitro` on OpenRouter and to `gpt-oss:120b` on a local Ollama. An app that sends `pony-xs` then works on either provider without a change.
 
 The gateway replaces the `model` field of the JSON body when the name has an alias on the active provider. Any other name goes to the provider unchanged. The usage record keeps both names: the one the app sent and the one the provider got.
 

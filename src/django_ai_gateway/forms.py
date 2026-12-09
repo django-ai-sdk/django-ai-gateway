@@ -366,7 +366,7 @@ AliasFormSet = forms.inlineformset_factory(
         "parameters": "Model parameters",
     },
     help_texts={
-        "name": "For example sure-xs",
+        "name": "For example pony-xs",
         "provider_model": "For example openai/gpt-oss-120b:nitro",
         "parameters": "",
     },

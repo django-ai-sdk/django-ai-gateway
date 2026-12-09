@@ -30,7 +30,7 @@ Each project gets one virtual key. Apps send every model call to one URL with th
 
 - sends the call to the project's active provider, such as OpenAI, Anthropic, OpenRouter, a local Ollama or any API with one of those styles, with the project's own key for that provider;
 - streams the reply back unchanged;
-- maps model aliases, so `sure-xs` can mean a different model name on each provider;
+- maps model aliases, so `pony-xs` can mean a different model name on each provider;
 - limits each project's open streams, requests per minute, and tokens per day and month;
 - records every call's model, tokens, status and duration.
 
@@ -109,7 +109,7 @@ client = Anthropic(base_url="https://inference.gateway.test", api_key="<virtual 
 curl https://inference.gateway.test/v1/chat/completions \
   -H "Authorization: Bearer <virtual key>" \
   -H "Content-Type: application/json" \
-  -d '{"model": "sure-xs", "messages": [{"role": "user", "content": "Hello"}]}'
+  -d '{"model": "pony-xs", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
 Use your own `GATEWAY_PUBLIC_URL` in place of `https://inference.gateway.test`. It is `http://localhost:8080` by default. The dashboard shows these snippets with the URL and key filled in. [Point apps at the gateway](docs/content/getting-started/connect-apps.md) lists the routes the proxy serves and the errors it returns.

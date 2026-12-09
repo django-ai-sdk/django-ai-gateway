@@ -197,7 +197,7 @@ class TestModelParameters:
         import orjson
 
         layers = ({"reasoning_effort": "high", "temperature": 0.2}, {"reasoning_effort": "low"})
-        body = b'{"model":"sure-m","reasoning_effort":"medium","stream":true}'
+        body = b'{"model":"pony-m","reasoning_effort":"medium","stream":true}'
         rewritten = get_rewritten_body(body, ApiStyle.OPENAI, lambda m: "gpt-oss-120b", lambda m: layers)
         data = orjson.loads(rewritten.body)
         assert data["reasoning_effort"] == "low" and data["temperature"] == 0.2

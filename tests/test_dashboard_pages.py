@@ -360,7 +360,7 @@ def test_provider_page_shows_api_styles_as_cards_with_their_route(admin_client, 
     page = get_page(admin_client, f"/providers/{provider.pk}/")
     assert 'name="endpoint-openai-base_url"' in page and 'name="endpoint-ollama-base_url"' in page
     assert "Anthropic-compatible" in page and "/v1/messages" in page
-    assert 'placeholder="http://localhost:11434"' in page and 'placeholder="sure-xs"' in page
+    assert 'placeholder="http://localhost:11434"' in page and 'placeholder="pony-xs"' in page
     assert "Remove" in page and "Delete?" not in page
 
 
