@@ -58,13 +58,13 @@ curl https://inference.gateway.test/v1/chat/completions \
 
 The gateway takes the virtual key from `Authorization: Bearer <key>` or from `x-api-key`. The route of the call decides the API style. Each route belongs to one style, except `GET /v1/models`: with an `anthropic-version` header it is an Anthropic-compatible call, without it an OpenAI-compatible call. The gateway serves these routes and answers 404 to anything else:
 
-| API style            | Routes                                                                                                                                                                                         |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| OpenAI-compatible    | `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/embeddings`, `POST /v1/images/generations`, `POST /v1/images/edits`, `POST /v1/images/variations`, `GET /v1/models` |
-| Anthropic-compatible | `POST /v1/messages`, `POST /v1/messages/count_tokens`, `GET /v1/models`                                                                                                                        |
-| Ollama               | `POST /api/chat`, `POST /api/generate`, `POST /api/embed`, `POST /api/embeddings`, `POST /api/show`, `GET /api/tags`                                                                           |
+| API style            | Routes                                                                                                                                                                                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OpenAI-compatible    | `POST /v1/chat/completions`, `POST /v1/completions`, `POST /v1/responses`, `POST /v1/embeddings`, `POST /v1/images/generations`, `POST /v1/images/edits`, `POST /v1/images/variations`, `POST /v1/audio/transcriptions`, `POST /v1/audio/translations`, `POST /v1/audio/speech`, `GET /v1/models` |
+| Anthropic-compatible | `POST /v1/messages`, `POST /v1/messages/count_tokens`, `GET /v1/models`                                                                                                                                                                                                                           |
+| Ollama               | `POST /api/chat`, `POST /api/generate`, `POST /api/embed`, `POST /api/embeddings`, `POST /api/show`, `GET /api/tags`                                                                                                                                                                              |
 
-Model aliases and parameters apply to JSON bodies. Image edits and variations are file uploads, so they pass through as sent and need the provider's own model name.
+Model aliases and parameters apply to JSON bodies. Image edits and variations, and audio transcriptions and translations, are file uploads, so they pass through as sent and need the provider's own model name.
 
 The project's active provider needs an endpoint for the API style the app uses. If it has none, the gateway answers 404 and names the provider and the missing style.
 

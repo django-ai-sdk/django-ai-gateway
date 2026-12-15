@@ -71,6 +71,9 @@ ALLOWED_ROUTES: dict[ApiStyle, frozenset[tuple[str, str]]] = {
             ("POST", "/v1/images/generations"),
             ("POST", "/v1/images/edits"),
             ("POST", "/v1/images/variations"),
+            ("POST", "/v1/audio/transcriptions"),
+            ("POST", "/v1/audio/translations"),
+            ("POST", "/v1/audio/speech"),
             ("GET", "/v1/models"),
         }
     ),
