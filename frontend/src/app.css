@@ -111,6 +111,15 @@
   --sidebar-primary: var(--brand-mint);
   --sidebar-primary-foreground: #04120a;
   --sidebar-ring: var(--brand-mint);
+  --accent: #e6f6ec;
+  --accent-foreground: #0a3d24;
+  --sidebar-accent: #dff3e7;
+  --sidebar-accent-foreground: #0a3d24;
+  --chart-1: #c6f2d8;
+  --chart-2: #5cc98c;
+  --chart-3: #34a56c;
+  --chart-4: #2e9460;
+  --chart-5: #0a3d24;
 }
 
 .dark {
@@ -120,6 +129,10 @@
   --sidebar-primary: var(--brand-mint);
   --sidebar-primary-foreground: #04120a;
   --sidebar-ring: #5cc98c;
+  --accent: #15301f;
+  --accent-foreground: #c6f2d8;
+  --sidebar-accent: #163624;
+  --sidebar-accent-foreground: #c6f2d8;
 }
 
 :root:not(.dark) :is(.text-primary, .active-dot, .stat .change.is-good, #confirm-dialog[data-tone="safe"] .confirm-icon) {
