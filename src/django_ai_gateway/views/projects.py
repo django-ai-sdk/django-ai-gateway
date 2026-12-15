@@ -385,7 +385,7 @@ class ProjectDetailView(DashboardMixin, TemplateView):
 
 def get_snippets(project: Project, token: str) -> list[dict[str, str]]:
     url = settings.GATEWAY_PUBLIC_URL
-    alias = project.provider.aliases.order_by("name").first() if project.provider_id else None
+    alias = project.provider.aliases.order_by("name").first() if project.provider else None
     model = alias.name if alias else "your-model"
     return [
         {

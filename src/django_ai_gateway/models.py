@@ -359,7 +359,8 @@ class AuditSource(models.TextChoices):
 
 class AuditEvent(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
-    actor = models.ForeignKey(
+    # ty reads settings.AUTH_USER_MODEL as untyped and picks django-stubs' deprecated overload
+    actor = models.ForeignKey(  # ty: ignore[deprecated]
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
         null=True,

@@ -92,6 +92,11 @@ def build_snapshot() -> Snapshot:
             )
             continue
         provider = project.provider
+        key_hash = project.virtual_key_hash
+        key_prefix = project.virtual_key_prefix
+        # _load_projects already leaves these out; the checks narrow the types
+        if provider is None or key_hash is None or key_prefix is None:
+            continue
         own_parameters = {row.alias_id: row.parameters for row in project.model_parameters.all()}
         parameters = {}
         for alias in provider.aliases.all():
@@ -100,10 +105,10 @@ def build_snapshot() -> Snapshot:
             )
             if patches:
                 parameters[alias.name] = patches
-        views[project.virtual_key_hash] = ProjectView(
+        views[key_hash] = ProjectView(
             id=project.pk,
             slug=project.slug,
-            virtual_key_prefix=project.virtual_key_prefix,
+            virtual_key_prefix=key_prefix,
             provider=provider.slug,
             api_key=connection.api_key,
             endpoints=MappingProxyType(
