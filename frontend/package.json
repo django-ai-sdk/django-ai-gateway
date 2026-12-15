@@ -9,7 +9,7 @@
     "dev": "tailwindcss -i src/app.css -o ../src/django_ai_gateway/static/gateway/css/app.css --watch"
   },
   "devDependencies": {
-    "@iconify-json/lucide": "1.2.147",
+    "@iconify-json/lucide": "1.2.164",
     "@iconify/tailwind4": "1.2.3",
     "@tailwindcss/cli": "4.3.3",
     "basecoat-css": "1.3.0",
