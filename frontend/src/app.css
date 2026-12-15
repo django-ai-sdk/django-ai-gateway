@@ -103,22 +103,27 @@
 }
 
 :root {
-  --brand-green-accessible: #17844c;
-  --primary: var(--brand-green-accessible);
-  --primary-foreground: #ffffff;
-  --ring: #1f9d5c;
-  --sidebar-primary: var(--brand-green-accessible);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-ring: #1f9d5c;
+  --brand-mint: #34a56c;
+  --brand-mint-ink: #0a3d24;
+  --primary: var(--brand-mint);
+  --primary-foreground: #04120a;
+  --ring: var(--brand-mint);
+  --sidebar-primary: var(--brand-mint);
+  --sidebar-primary-foreground: #04120a;
+  --sidebar-ring: var(--brand-mint);
 }
 
 .dark {
-  --primary: #1f9d5c;
+  --primary: var(--brand-mint);
   --primary-foreground: #04120a;
-  --ring: #1f9d5c;
-  --sidebar-primary: #1f9d5c;
+  --ring: #5cc98c;
+  --sidebar-primary: var(--brand-mint);
   --sidebar-primary-foreground: #04120a;
-  --sidebar-ring: #1f9d5c;
+  --sidebar-ring: #5cc98c;
+}
+
+:root:not(.dark) :is(.text-primary, .active-dot, .stat .change.is-good, #confirm-dialog[data-tone="safe"] .confirm-icon) {
+  color: var(--brand-mint-ink);
 }
 
 .remove-toggle > input {
