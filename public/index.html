@@ -2587,18 +2587,22 @@
     }
 
     /* Hero: routes in, the sprout in the middle, providers out */
-    .gw-stage { width: 100%; max-width: 32rem; aspect-ratio: 3 / 2; display: grid; place-items: center; }
+    .gw-stage { width: 260px; height: 192px; }
+    @media (min-width: 1024px) { .gw-stage { width: 390px; height: 288px; } }
     .gw-stage .hero-pixels { z-index: 0; }
-    .gw-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    #mascot { width: 70px; height: 105px; image-rendering: pixelated; }
-    @media (min-width: 640px) { #mascot { width: 112px; height: 168px; } }
-    .gw-line { fill: none; stroke: #d6d2c4; stroke-width: 2; stroke-dasharray: 4 4; }
+    .gw-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; z-index: 1; shape-rendering: crispEdges; }
+    .gw-sprite { image-rendering: pixelated; }
+    #mascot { animation-name: hub-float; }
+    @keyframes hub-float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .gw-line { fill: none; stroke: #d6d2c4; stroke-width: 1; stroke-dasharray: 2 2; }
     .gw-line-active { stroke: #34A56C; stroke-dasharray: none; }
-    .gw-chip { fill: #fbfaf7; stroke: #eae7de; stroke-width: 1.5; }
-    .gw-chip-active { fill: #fff; stroke: #34A56C; }
-    .gw-pixel { fill: #34A56C; }
-    .gw-pixel-off { fill: #d6d2c4; }
-    .gw-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; fill: #14140f; }
+    .gw-caption { font-family: 'JetBrains Mono', monospace; font-size: 5px; fill: #63615a; text-anchor: middle; }
+    @media (min-width: 1024px) { .gw-caption { font-size: 4px; } }
+    .gw-provider .gw-caption { fill: #14140f; }
+    .gw-provider-off { opacity: 0.5; }
     .gw-packet { fill: #34A56C; }
     @media (prefers-reduced-motion: reduce) { .gw-packet { display: none; } }
 
@@ -2681,27 +2685,27 @@
       <div class="flex justify-center md:justify-end">
         <div id="mascot-wrap" class="gw-stage relative">
           <div class="hero-pixels" aria-hidden="true"></div>
-          <svg class="gw-art" viewBox="0 0 480 320" aria-hidden="true">
-            <path class="gw-line" d="M112 88 H136 V160 H164"/>
-            <path class="gw-line" d="M112 160 H136 V160 H164"/>
-            <path class="gw-line" d="M112 232 H136 V160 H164"/>
-            <path class="gw-line gw-line-active" d="M316 160 H344 V88 H368"/>
-            <path class="gw-line" d="M316 160 H344 V160 H368"/>
-            <path class="gw-line" d="M316 160 H344 V232 H368"/>
-            <rect class="gw-chip" x="8" y="76" width="104" height="24" rx="4"/><rect class="gw-pixel" x="16" y="85" width="6" height="6"/><text class="gw-label" x="28" y="92">/v1/chat</text>
-            <rect class="gw-chip" x="8" y="148" width="104" height="24" rx="4"/><rect class="gw-pixel" x="16" y="157" width="6" height="6"/><text class="gw-label" x="28" y="164">/v1/messages</text>
-            <rect class="gw-chip" x="8" y="220" width="104" height="24" rx="4"/><rect class="gw-pixel" x="16" y="229" width="6" height="6"/><text class="gw-label" x="28" y="236">/api/chat</text>
-            <rect class="gw-chip gw-chip-active" x="368" y="76" width="104" height="24" rx="4"/><rect class="gw-pixel" x="376" y="85" width="6" height="6"/><text class="gw-label" x="388" y="92">OpenRouter</text>
-            <rect class="gw-chip" x="368" y="148" width="104" height="24" rx="4"/><rect class="gw-pixel gw-pixel-off" x="376" y="157" width="6" height="6"/><text class="gw-label" x="388" y="164">OpenAI</text>
-            <rect class="gw-chip" x="368" y="220" width="104" height="24" rx="4"/><rect class="gw-pixel gw-pixel-off" x="376" y="229" width="6" height="6"/><text class="gw-label" x="388" y="236">Ollama</text>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="0s" repeatCount="indefinite" path="M112 88 H136 V160 H164"/></rect>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M112 160 H136 V160 H164"/></rect>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M112 232 H136 V160 H164"/></rect>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M316 160 H344 V88 H368"/></rect>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M316 160 H344 V88 H368"/></rect>
-            <rect class="gw-packet" x="-3" y="-3" width="6" height="6"><animateMotion dur="2.4s" begin="-2s" repeatCount="indefinite" path="M316 160 H344 V88 H368"/></rect>
+          <svg class="gw-art" viewBox="0 0 130 96" aria-hidden="true">
+            <path class="gw-line" d="M18 15.5 H34.5 V47.5 H51"/>
+            <path class="gw-line" d="M18 47.5 H34.5 V47.5 H51"/>
+            <path class="gw-line" d="M18 79.5 H34.5 V47.5 H51"/>
+            <path class="gw-line gw-line-active" d="M80 47.5 H96.5 V15.5 H112"/>
+            <path class="gw-line" d="M80 47.5 H96.5 V47.5 H112"/>
+            <path class="gw-line" d="M80 47.5 H96.5 V79.5 H112"/>
+            <image class="gw-sprite" href="sprout-sdk.svg" x="4" y="2" width="14" height="21"/><text class="gw-caption" x="11" y="29">SDK</text>
+            <image class="gw-sprite" href="sprout-studio.svg" x="4" y="34" width="14" height="21"/><text class="gw-caption" x="11" y="61">Studio</text>
+            <image class="gw-sprite" href="sprouts/app.svg" x="4" y="66" width="14" height="21"/><text class="gw-caption" x="11" y="93">any app</text>
+            <g class="gw-provider"><image class="gw-sprite" href="sprouts/provider.svg" x="112" y="2" width="14" height="21"/><text class="gw-caption" x="119" y="29">OpenRouter</text></g>
+            <g class="gw-provider gw-provider-off"><image class="gw-sprite" href="sprouts/provider.svg" x="112" y="34" width="14" height="21"/><text class="gw-caption" x="119" y="61">OpenAI</text></g>
+            <g class="gw-provider gw-provider-off"><image class="gw-sprite" href="sprouts/provider.svg" x="112" y="66" width="14" height="21"/><text class="gw-caption" x="119" y="93">Ollama</text></g>
+            <image id="mascot" class="gw-sprite" href="sprout.svg" x="51" y="20" width="28" height="42"/>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-0s" repeatCount="indefinite" path="M18 15.5 H34.5 V47.5 H51"/></rect>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite" path="M18 47.5 H34.5 V47.5 H51"/></rect>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-1.6s" repeatCount="indefinite" path="M18 79.5 H34.5 V47.5 H51"/></rect>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-0.4s" repeatCount="indefinite" path="M80 47.5 H96.5 V15.5 H112"/></rect>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-1.2s" repeatCount="indefinite" path="M80 47.5 H96.5 V15.5 H112"/></rect>
+            <rect class="gw-packet" x="-1" y="-1" width="2" height="2"><animateMotion dur="2.4s" begin="-2s" repeatCount="indefinite" path="M80 47.5 H96.5 V15.5 H112"/></rect>
           </svg>
-          <img id="mascot" src="sprout.svg" alt="Django AI Gateway sprout" width="14" height="21" class="relative z-10" />
         </div>
       </div>
     </div>
