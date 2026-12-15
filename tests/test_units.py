@@ -228,6 +228,9 @@ NO_HEADERS = CIMultiDictProxy(CIMultiDict())
     [
         (NO_HEADERS, "POST", "/v1/chat/completions", ApiStyle.OPENAI),
         (NO_HEADERS, "POST", "/v1/embeddings", ApiStyle.OPENAI),
+        (NO_HEADERS, "POST", "/v1/images/generations", ApiStyle.OPENAI),
+        (NO_HEADERS, "POST", "/v1/images/edits", ApiStyle.OPENAI),
+        (NO_HEADERS, "POST", "/v1/images/variations", ApiStyle.OPENAI),
         (NO_HEADERS, "POST", "/v1/messages", ApiStyle.ANTHROPIC),
         (NO_HEADERS, "POST", "/api/chat", ApiStyle.OLLAMA),
         (NO_HEADERS, "GET", "/api/tags", ApiStyle.OLLAMA),
