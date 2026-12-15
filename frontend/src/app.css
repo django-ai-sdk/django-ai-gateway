@@ -105,8 +105,8 @@
 :root {
   --brand-mint: #34a56c;
   --brand-mint-ink: #0a3d24;
-  --primary: var(--brand-mint);
-  --primary-foreground: #04120a;
+  --primary: #1f7a4c;
+  --primary-foreground: #ffffff;
   --ring: var(--brand-mint);
   --sidebar-primary: var(--brand-mint);
   --sidebar-primary-foreground: #04120a;
